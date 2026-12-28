@@ -1,52 +1,53 @@
 # PRD: THE MAKOTO PROJECT
 
-Dokumen ini merangkum spesifikasi produk dan mencatat aturan yang belum diputuskan di sana.
+This document sums up the product specification and records the rules that the specification left open.
 
-## Tujuan
+## Goal
 
-Aplikasi pengembangan diri pribadi, 12 minggu, untuk satu orang di satu perangkat. Moto: "Quiet mind. Strong will. Meaningful life."
+A personal self-development app: 12 weeks, one person, one device. The motto is "Quiet mind. Strong will. Meaningful life."
 
-Sikap yang dilatih terinspirasi dari kualitas tenang, mandiri, dan empatik yang lekat pada Makoto Yuki (Persona 3). Aplikasi tidak mengajak pengguna meniru tokoh fiksi, menekan emosi, atau menarik diri dari orang lain. Semua teks harus lolos aturan itu.
+The attitude it trains is inspired by the calm, independent, and empathetic qualities of Makoto Yuki (Persona 3). The app does not ask anyone to imitate a fictional character, suppress emotions, or withdraw from other people. Every text has to pass that rule, in both languages.
 
-## Pengguna
+## User
 
-Satu orang, tanpa akun, bahasa Indonesia. Dipakai sebentar tiap pagi dan malam, paling sering dari ponsel Android.
+One person, without an account. The primary language is Indonesian. English is the second one, since version 1.1. The app is used briefly every morning and evening, most often on an Android phone.
 
-## Ruang lingkup V1
+## Scope of V1
 
-| Modul | Isi |
+| Module | Content |
 | --- | --- |
-| Onboarding | Tujuan, penjelasan program, nama, moto, tanggal mulai, inisialisasi data |
-| Beranda | Sapaan, tanggal, fase, minggu, progres harian, checklist, runtunan, fokus, progres minggu, jurnal terakhir, aksi cepat |
-| Perjalanan | 4 fase, 12 minggu berisi konten penuh, tugas, kriteria, refleksi |
-| Kebiasaan | 7 bawaan, kebiasaan buatan sendiri, arsip, riwayat, kalender, runtunan |
-| Jurnal | Buat, baca, ubah, hapus, suasana hati, tag, filter tanggal, cari, kalender, template refleksi, simpan otomatis |
-| P.A.U.S.E | Panduan 5 langkah, contoh, pertanyaan, catatan pengalaman |
-| Personal Code | 10 prinsip |
-| Asesmen | 7 dimensi, skala 1 sampai 5, riwayat |
-| Analitik | Radar, tren, kebiasaan, runtunan, ringkasan, perbandingan, progres perjalanan |
-| Profil, Pengaturan, Data | Identitas, tema, ambang, pengingat, ekspor, impor, reset |
+| Onboarding | Purpose, program overview, name, motto, start date, data setup |
+| Home | Greeting, date, phase, week, daily progress, checklist, streak, focus, week progress, latest journal entry, quick actions |
+| Journey | 4 phases, 12 weeks with full content, tasks, criteria, reflection |
+| Habits | 7 starter habits, habits of your own, archive, history, calendar, streaks |
+| Journal | Create, read, edit, delete, mood, tags, date filter, search, calendar, reflection template, autosave |
+| P.A.U.S.E | A 5-step guide, examples, questions, notes on your own experience |
+| Personal Code | 10 principles |
+| Assessment | 7 dimensions, a scale of 1 to 5, history |
+| Analytics | Radar, trend, habits, streaks, summary, comparison, journey progress |
+| Profile, Settings, Data | Identity, language, theme, threshold, reminder, export, import, reset |
 
-Di luar V1: akun, backend, sinkronisasi awan, banyak pengguna.
+Outside V1: accounts, a backend, cloud sync, more than one user.
 
-## Aturan yang diputuskan
+## Rules that were decided
 
-1. **Tanggal.** Semua hitungan harian memakai tanggal kalender lokal perangkat, format `YYYY-MM-DD`.
-2. **Kebiasaan aktif.** Tiap kebiasaan menyimpan periode aktifnya. Kebiasaan dihitung pada sebuah tanggal hanya jika tanggal itu masuk salah satu periode. Mengarsipkan atau menambah kebiasaan tidak mengubah hari yang sudah lewat. Tujuh kebiasaan bawaan aktif sejak hari onboarding, atau sejak tanggal mulai bila tanggal itu lebih awal. Kebiasaan yang diarsipkan tetap dihitung hari ini bila sudah terlanjur selesai.
-3. **Hari berhasil.** `selesai x 100 >= ambang x jumlah kebiasaan aktif`. Ambang bawaan 70, pilihannya 50, 60, 70, 80, dan 100. Mengubah ambang menghitung ulang semua hari, dan pengaturan memberi tahu hal ini.
-4. **Runtunan.** Jumlah hari berhasil berturut-turut. Hari ini menambah runtunan bila sudah berhasil, tetapi tidak memutusnya sebelum hari berakhir. Hari tanpa kebiasaan aktif dilewati. Runtunan terpanjang tidak pernah hilang karena satu hari terlewat.
-5. **Data kosong bukan nol.** Hari atau minggu tanpa catatan ditampilkan sebagai "tidak ada catatan", bukan 0%. Begitu sebuah rentang punya catatan, hari lampau yang kosong di dalamnya dihitung tidak selesai, dan jumlah hari yang tercatat ikut ditampilkan. Hari ini baru dihitung setelah ada catatannya.
-6. **Minggu program.** Hari ke-1 adalah tanggal mulai. Minggu ke-n berisi hari `7(n-1)+1` sampai `7n`. Tanggal mulai boleh di masa depan atau masa lalu. Minggu di Analitik mengikuti minggu program, bukan minggu kalender.
-7. **Tugas mingguan.** Tugas harian punya target jumlah hari, tugas mingguan targetnya satu. Progres minggu adalah jumlah langkah tercapai dibagi total target.
-8. **Menutup minggu.** Pengguna sendiri yang menandai minggu selesai, dan boleh membukanya lagi. Progres perjalanan adalah minggu selesai dibagi 12.
-9. **Urutan disarankan, bukan dikunci.** Minggu mana pun bisa dibuka. Halaman minggu memberi tahu jika belum sampai jadwalnya.
-10. **Asesmen.** Tiap pengisian menjadi entri baru. Entri lama tidak pernah ditimpa. Skor adalah refleksi subjektif, bukan diagnosis.
-11. **P.A.U.S.E.** Catatan pengalaman disimpan sebagai jurnal dengan template `pause`, sehingga ikut pencarian, kalender, dan cadangan.
-12. **Impor.** Impor selalu mengganti semua data, setelah berkas valid, pratinjau tampil, dan pengguna menyetujui. Bila gagal di tengah jalan, data lama tetap utuh.
-13. **Simpan otomatis.** Jurnal, catatan harian, dan refleksi minggu tersimpan sendiri, dan statusnya terlihat. Teks yang diketik tepat sebelum tab ditutup tidak boleh hilang.
-14. **Pembaruan.** Versi baru menunggu persetujuan pengguna, supaya tulisan yang sedang dikerjakan tidak terputus.
-15. **Pengingat.** Tanpa server, browser hanya bisa memunculkan notifikasi selama aplikasi terbuka atau berjalan di latar. Pengaturan menyatakan batas ini.
+1. **Dates.** Everything counted per day uses the local calendar date of the device, as `YYYY-MM-DD`.
+2. **Active habits.** Every habit stores the periods in which it is active. It counts on a date only if one of those periods contains that date. Archiving or adding a habit does not change days that have passed. The seven starter habits are active from the day of onboarding, or from the start date if that is earlier. An archived habit still counts today if it was already done today.
+3. **Successful day.** `done x 100 >= threshold x number of active habits`. The default threshold is 70, and the choices are 50, 60, 70, 80, and 100. A new threshold recalculates every day, and the settings page says so.
+4. **Streak.** The number of successful days in a row. Today adds to the streak once it is successful, but it does not break the streak before the day is over. Days without active habits are skipped. The longest streak never disappears because of one missed day.
+5. **No data is not zero.** A day or week without records shows "no record" instead of 0%. Once a range has records, the empty past days in it count as not done, and the number of recorded days is shown as well. Today counts only after something has been recorded.
+6. **Program weeks.** Day 1 is the start date. Week n contains days `7(n-1)+1` to `7n`. The start date may be in the future or in the past. The weeks in Analytics are program weeks, not calendar weeks.
+7. **Weekly tasks.** A daily task has a target number of days, and a weekly task has a target of one. The progress of a week is the number of steps reached divided by the sum of the targets.
+8. **Completing a week.** Only the user marks a week as complete, and the user can reopen it. Journey progress is the number of completed weeks divided by 12.
+9. **The order is suggested, not locked.** Any week can be opened. The week page says so when its dates have not come yet.
+10. **Assessment.** Every assessment is a new entry. An old one is never overwritten. The score is a subjective reflection, not a diagnosis.
+11. **P.A.U.S.E.** Notes on an experience are stored as journal entries with the `pause` template, so search, the calendar, and backups include them.
+12. **Import.** An import always replaces all data, after the file is found valid, the preview is shown, and the user agrees. If it fails halfway, the old data is intact.
+13. **Autosave.** Journal entries, daily notes, and week reflections save themselves, and the status is visible. Text typed just before a tab closes must not get lost.
+14. **Updates.** A new version waits for the user's approval, so that it does not interrupt someone who is writing.
+15. **Reminder.** Without a server, a browser can show notifications only while the app is open or running in the background. The settings page states this limit.
+16. **Language.** The app opens in Indonesian until the user chooses English. The choice belongs to the device and is not part of the data. Text that comes with the app follows the language. Text that the user wrote or changed is never translated. Deleting all data keeps the language, because the welcome screen has to stay readable.
 
-## Kriteria penerimaan
+## Acceptance criteria
 
-Mengikuti bagian 15 spesifikasi. Bukti tiap butir dicatat di [DEVELOPMENT.md](DEVELOPMENT.md).
+These follow section 15 of the specification. The evidence for each one is in [DEVELOPMENT.md](DEVELOPMENT.md).

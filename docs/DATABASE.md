@@ -1,67 +1,69 @@
 # Database
 
-IndexedDB lewat Dexie. Nama database: `makoto_project_db`. Versi skema: 1.
+IndexedDB through Dexie. Database name: `makoto_project_db`. Schema version: 1.
 
-Definisi yang dipakai kode:
+Where the code defines it:
 
-- Bentuk dan validasi data: `src/types/entities.ts` (skema Zod, lalu `interface` TypeScript diturunkan dari skema itu).
-- Tabel, indeks, dan migrasi: `src/db/schema.ts`.
-- Koneksi: `src/db/database.ts`.
-- Data awal: `src/db/seed.ts`, isinya dari `src/constants/`.
+- Shape and validation of the data: `src/types/entities.ts` (Zod schemas, from which the TypeScript interfaces are derived).
+- Tables, indexes, and migrations: `src/db/schema.ts`.
+- Connection: `src/db/database.ts`.
+- Starting data: `src/db/seed.ts`, with content from `src/constants/`.
 
-## Aturan umum
+## General rules
 
-- Kunci utama adalah UUID. Id `dailyNotes` dibentuk dari tanggalnya, supaya dua simpanan bersamaan bertemu di satu baris.
-- `createdAt`, `updatedAt`, `completedAt` adalah timestamp ISO 8601 (UTC).
-- `date` dan `startDate` adalah tanggal lokal `YYYY-MM-DD`.
-- UI tidak pernah menyentuh Dexie. ESLint menolak impor `dexie` atau `@/db` dari `app`, `pages`, `components`, `hooks`, dan `stores`.
-- Semua masukan divalidasi Zod di service sebelum ditulis.
-- Operasi yang menyentuh lebih dari satu baris atau tabel berjalan dalam satu transaksi `rw`.
+- Primary keys are UUIDs. The id of a `dailyNotes` row is made from its date, so that two saves at the same moment meet in one row.
+- `createdAt`, `updatedAt`, and `completedAt` are ISO 8601 timestamps (UTC).
+- `date` and `startDate` are local dates, `YYYY-MM-DD`.
+- The UI never touches Dexie. ESLint rejects imports of `dexie` or `@/db` from `app`, `pages`, `components`, `hooks`, and `stores`.
+- A service validates all input with Zod before it writes.
+- An operation that touches more than one row or table runs in a single `rw` transaction.
 
-## Tabel
+## Tables
 
-| Tabel | Isi | Indeks |
+| Table | Content | Indexes |
 | --- | --- | --- |
-| `userProfile` | Nama, moto, tanggal mulai. Satu baris | `id` |
-| `phases` | 4 fase | `id`, `&number` |
-| `weeks` | 12 minggu: konten, refleksi, status selesai | `id`, `&number`, `phaseId` |
-| `tasks` | Tugas tiap minggu dan tanggal pengerjaannya | `id`, `weekId` |
-| `habits` | Kebiasaan dan periode aktifnya | `id`, `order` |
-| `habitLogs` | Satu baris per kebiasaan per tanggal | `id`, `&[habitId+date]`, `date` |
-| `journals` | Jurnal bebas, refleksi harian, catatan P.A.U.S.E | `id`, `date`, `template` |
-| `assessments` | Skor 7 dimensi per pengisian | `id`, `date` |
-| `dailyNotes` | Fokus dan catatan per tanggal | `id`, `&date` |
-| `appSettings` | Tema, ambang, pengingat, status onboarding. Satu baris | `id` |
+| `userProfile` | Name, motto, start date. One row | `id` |
+| `phases` | 4 phases | `id`, `&number` |
+| `weeks` | 12 weeks: content, reflection, completion | `id`, `&number`, `phaseId` |
+| `tasks` | The tasks of each week and the dates they were done | `id`, `weekId` |
+| `habits` | Habits and their active periods | `id`, `order` |
+| `habitLogs` | One row per habit per date | `id`, `&[habitId+date]`, `date` |
+| `journals` | Free entries, daily reflections, P.A.U.S.E notes | `id`, `date`, `template` |
+| `assessments` | Scores for the 7 dimensions, one row per assessment | `id`, `date` |
+| `dailyNotes` | Focus and note per date | `id`, `&date` |
+| `appSettings` | Theme, threshold, reminder, onboarding status. One row | `id` |
 
-`&` berarti unik. Indeks unik `[habitId+date]` membuat log ganda ditolak oleh database, bukan hanya oleh kode.
+`&` means unique. The unique index `[habitId+date]` makes the database itself refuse a duplicate log, not only the code.
 
-## Relasi
+## Relations
 
 ```
 phases 1 -- 3 weeks 1 -- n tasks
 habits 1 -- n habitLogs
 ```
 
-`journals`, `assessments`, dan `dailyNotes` berdiri sendiri dan terhubung lewat tanggal.
+`journals`, `assessments`, and `dailyNotes` stand on their own and are linked by date.
 
-## Data awal
+## Starting data
 
-Fase, minggu, tugas, dan kebiasaan bawaan memakai UUID tetap (`src/db/seed.ts`). Penanaman hanya menambah baris yang belum ada, jadi aman dijalankan ulang dan tidak menimpa progres.
+Phases, weeks, tasks, and starter habits have fixed UUIDs (`src/db/seed.ts`). Seeding only adds rows that are missing, so it is safe to run again and never overwrites progress.
 
-`userProfile` dan `appSettings` memakai satu UUID tetap agar tidak pernah lebih dari satu baris.
+`userProfile` and `appSettings` each use one fixed UUID, so there is never more than one row.
 
-## Versi dan migrasi
+The built-in texts are stored in Indonesian, whatever the language of the interface. `localize` translates them when they are read. After an edit in English, a row can hold English text, and that is translated as well while it equals the built-in text. See [ARCHITECTURE.md](ARCHITECTURE.md#languages).
 
-Daftar versi ada di `MIGRATIONS` pada `src/db/schema.ts`. Aturannya:
+## Versions and migrations
 
-1. Versi yang sudah dirilis tidak boleh diubah.
-2. Perubahan tabel, indeks, atau bentuk data menambah entri baru dengan nomor berikutnya. Isi `upgrade` bila baris lama perlu diubah.
-3. Dexie menjalankan semua versi yang terlewat secara berurutan dalam satu transaksi. Bila gagal, database tetap di versi lama.
-4. Tiap migrasi wajib punya tes di `src/db/migrations.test.ts`: isi database versi lama, buka dengan versi baru, periksa datanya.
-5. Naikkan juga penanganan cadangan versi lama di `src/services/backupService.ts`.
-6. Kalau bentuk baris berubah, ubah juga salinan `makoto-unsaved/` yang mungkin ditinggalkan versi lama (lihat di bawah).
+The list of versions is `MIGRATIONS` in `src/db/schema.ts`. The rules:
 
-Contoh:
+1. Never change a version that has been released.
+2. A change to a table, an index, or the shape of the data adds an entry with the next number. Fill in `upgrade` if old rows have to change.
+3. Dexie runs all missed versions in order, in one transaction. If one fails, the database stays at the old version.
+4. Every migration needs a test in `src/db/migrations.test.ts`: fill a database of the old version, open it with the new one, and check the data.
+5. Extend the handling of old backups in `src/services/backupService.ts` as well.
+6. If the shape of a row changes, also convert the `makoto-unsaved/` copies that an old version may have left behind (see below).
+
+Example:
 
 ```ts
 {
@@ -71,19 +73,22 @@ Contoh:
 }
 ```
 
-## Di luar IndexedDB
+A new wording of a built-in text needs a migration too. Without one, `localize` no longer recognizes the old wording in existing databases and shows it unchanged.
 
-`localStorage` hanya dipakai untuk hal yang harus dibaca atau ditulis seketika:
+## Outside IndexedDB
 
-| Kunci | Isi |
+`localStorage` is only for things that have to be read or written at once:
+
+| Key | Content |
 | --- | --- |
-| `makoto-theme` | Cermin tema, dibaca sebelum layar pertama digambar |
-| `makoto-ui` | Bilah samping dilipat atau tidak |
-| `makoto-unsaved/<tabel>/<id>` | Salinan satu baris yang sedang ditulis saat halaman ditutup. Dihapus setelah tulisan selesai, atau dipulihkan saat aplikasi dibuka lagi. Alasannya ada di [ARCHITECTURE.md](ARCHITECTURE.md#simpan-otomatis) |
+| `makoto-language` | `en` for English. Read before the first paint |
+| `makoto-theme` | A mirror of the theme. Read before the first paint |
+| `makoto-ui` | Whether the sidebar is collapsed |
+| `makoto-unsaved/<table>/<id>` | A copy of one row that was being written when the page closed. It is deleted after the write, or restored the next time the app opens. The reason is in [ARCHITECTURE.md](ARCHITECTURE.md#autosave) |
 
-Reset menghapus semua kunci itu. `sessionStorage` hanya menyimpan `makoto-retried`, tanda bahwa halaman sudah mencoba memuat ulang sekali.
+A reset deletes all of these keys except `makoto-language`. `sessionStorage` only holds `makoto-retried`, a mark that the page has already tried to reload once.
 
-## Format cadangan
+## Backup format
 
 ```json
 {
@@ -95,8 +100,10 @@ Reset menghapus semua kunci itu. `sessionStorage` hanya menyimpan `makoto-retrie
 }
 ```
 
-Impor memeriksa: JSON sah, identitas aplikasi, versi skema, bentuk tiap baris, ID ganda, log ganda, dan relasi yang menggantung. Baru setelah itu pratinjau tampil. Penggantian data berjalan dalam satu transaksi, jadi kegagalan di tengah jalan tidak mengubah apa pun.
+The language is not part of a backup. The device decides how a backup is shown.
 
-## Risiko
+An import checks for valid JSON, the identity of the app, the schema version, the shape of every row, duplicate ids, duplicate logs, and broken relations. Only then does the preview appear. The data is replaced in one transaction, so a failure halfway changes nothing.
 
-Browser dapat menghapus penyimpanan situs: saat pengguna membersihkan data, saat ruang habis, atau saat memakai mode privat. Aplikasi meminta penyimpanan persisten (`navigator.storage.persist`) saat onboarding, dan lagi lewat tombol di halaman Data dan cadangan. Izin itu tidak dijamin. Cadangan JSON berkala adalah satu-satunya perlindungan yang pasti.
+## Risks
+
+A browser can delete the storage of a site: when the user clears data, when space runs out, or in private mode. The app asks for persistent storage (`navigator.storage.persist`) during onboarding, and again through a button on the Data and backup page. That permission is not guaranteed. Regular JSON backups are the only reliable protection.

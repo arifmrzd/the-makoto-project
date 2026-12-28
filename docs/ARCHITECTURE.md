@@ -1,132 +1,150 @@
-# Arsitektur
+# Architecture
 
-Aplikasi satu halaman (SPA) statis. Tidak ada server. Semua data ada di IndexedDB perangkat.
+A static single-page app (SPA). There is no server. All data is in IndexedDB on the device.
 
-## Lapisan
+## Layers
 
 ```
-pages, components   tampilan, tanpa akses database
+pages, components   the interface, without database access
       |
-hooks               langganan data (useLiveQuery) dan perilaku UI
+hooks               data subscriptions (useLiveQuery) and UI behavior
       |
-services            validasi Zod, transaksi, aturan tulis
+services            Zod validation, transactions, write rules
       |
-db                  skema Dexie, koneksi, data awal
+db                  Dexie schema, connection, starting data
 
-utils               fungsi murni: tanggal, runtunan, progres, filter
-constants           konten 12 minggu, kebiasaan, prinsip, P.A.U.S.E
-types               skema Zod dan interface tiap entitas
-stores              Zustand: toast, bilah samping, filter jurnal
+utils               pure functions: dates, streaks, progress, filters, language
+constants           the 12 weeks, habits, principles, P.A.U.S.E, in both languages
+types               a Zod schema and an interface for every entity
+stores              Zustand: toasts, sidebar, journal filters
 ```
 
-Arah impor hanya ke bawah. ESLint menolak impor `dexie` dan `@/db` dari `app`, `pages`, `components`, `hooks`, dan `stores`.
+Imports only go down. ESLint rejects imports of `dexie` and `@/db` from `app`, `pages`, `components`, `hooks`, and `stores`.
 
-## Folder
+## Folders
 
 ```
 src/
-  app/          router, kerangka halaman, penjaga onboarding
-  components/   ui/ untuk elemen dasar, sisanya per fitur
-  pages/        satu berkas per rute
+  app/          router, page shell, onboarding guard
+  components/   ui/ for basic elements, the rest per feature
+  pages/        one file per route
   db/ services/ hooks/ stores/ types/ utils/ constants/ styles/
 ```
 
-Tes berada di samping kode (`*.test.ts`). Tes ujung ke ujung ada di `e2e/`.
+Tests sit next to the code (`*.test.ts`). A test that covers several modules at once is in `src/test/`, and the browser tests are in `e2e/`.
 
-## Alur data
+## Data flow
 
-1. Komponen memanggil service, misalnya `setHabitCompletion(habitId, date, true)`.
-2. Service memvalidasi masukan dan menulis dalam transaksi.
-3. Dexie memberi tahu `useLiveQuery`. Semua tampilan yang memakai data itu ikut segar, termasuk tab lain.
-4. Angka turunan (persen, runtunan, rata-rata) selalu dihitung dari baris asli oleh `utils`. Tidak ada angka turunan yang disimpan.
+1. A component calls a service, for example `setHabitCompletion(habitId, date, true)`.
+2. The service validates the input and writes in a transaction.
+3. Dexie notifies `useLiveQuery`. Every view that uses that data refreshes, including other tabs.
+4. Derived numbers (percentages, streaks, averages) are always calculated from the original rows by `utils`. None of them is stored.
 
-Kontrol yang langsung menyimpan memakai `useShownValue`: pilihan berubah seketika, lalu kembali ke nilai tersimpan kalau penyimpanan gagal.
+Controls that save right away use `useShownValue`: the choice changes at once, and goes back to the stored value if saving fails.
 
-## Rute
+## Languages
 
-Router memakai hash (`/#/journey`).
+Indonesian is the default, and English is the second language. `src/utils/language.ts` holds everything the two need.
 
-| Rute | Halaman |
+- **Choice.** `makoto-language` in `localStorage`. A small script in `index.html` reads it and sets `<html lang>` before any module loads, so the first paint is already in the right language. Only `en` counts as English. Anything else is Indonesian.
+- **Texts.** `t('Simpan', 'Save')` returns the text of the current language. The two sit side by side, so nobody changes one and forgets the other, and TypeScript rejects a text without its translation. `noun(count, 'hari', 'day', 'days')` picks the noun, because Indonesian has one form for every number.
+- **Dates and numbers.** `locale` is `id-ID` or `en-GB`. British dates put the day first, like Indonesian ones. The texts themselves are in American English.
+- **Switching.** `changeLanguage` stores the choice and reloads the page. The language is fixed until then, so constants, labels, and Zod messages can hold finished text.
+- **Text in the database.** Weeks, tasks, phases, and starter habits are stored in Indonesian. `localize` (`src/db/seed.ts`) translates them when they are read, and only while the stored text still equals the built-in text in one of the two languages. A renamed habit therefore stays the way the user wrote it, and switching the language writes nothing.
+
+`index.html` shows its own error message in both languages at once, because it has to work when the app does not load. The manifest and the page description are static files and stay in Indonesian.
+
+## Routes
+
+The router uses the hash (`/#/journey`).
+
+| Route | Page |
 | --- | --- |
 | `/onboarding` | Onboarding |
-| `/` | Beranda |
-| `/journey`, `/journey/week/:number` | Perjalanan, detail minggu |
-| `/habits`, `/habits/day/:date`, `/habits/:habitId` | Kebiasaan, detail hari, detail kebiasaan |
-| `/journal`, `/journal/:journalId`, `/journal/:journalId/edit` | Jurnal, detail, penyunting |
-| `/journal/new` | Membuat id baru, lalu pindah ke penyunting |
-| `/analytics`, `/analytics/assessment` | Analitik, asesmen mingguan |
-| `/profile` | Profil |
+| `/` | Home |
+| `/journey`, `/journey/week/:number` | Journey, week details |
+| `/habits`, `/habits/day/:date`, `/habits/:habitId` | Habits, day details, habit details |
+| `/journal`, `/journal/:journalId`, `/journal/:journalId/edit` | Journal, entry, editor |
+| `/journal/new` | Creates a new id, then moves to the editor |
+| `/analytics`, `/analytics/assessment` | Analytics, weekly assessment |
+| `/profile` | Profile |
 | `/profile/code`, `/profile/pause` | Personal Code, P.A.U.S.E |
-| `/profile/settings`, `/profile/data` | Pengaturan, data dan cadangan |
-| `*` | Tidak ditemukan |
+| `/profile/settings`, `/profile/data` | Settings, data and backup |
+| `*` | Not found |
 
-Kerangka aplikasi memuat profil dan pengaturan sekali. Tanpa onboarding yang selesai, semua rute dialihkan ke `/onboarding`.
+The app shell loads the profile and the settings once. Until onboarding is finished, every route redirects to `/onboarding`.
 
-Router membaca pengaturan sebelum halaman mana pun tampil. Alasannya: `liveQuery` milik Dexie diam saja kalau database tidak bisa dibuka, dan layar akan memuat selamanya. Pembacaan biasa melaporkan galatnya, jadi `ErrorPage` muncul.
+The router reads the settings before it shows any page. The reason is that Dexie's `liveQuery` stays silent when the database cannot be opened, and the screen would load forever. A plain read reports the error, so `ErrorPage` appears.
 
-## Simpan otomatis
+## Autosave
 
-`useAutosave` menyimpan 600 ms setelah ketikan terakhir. Ia juga menyimpan saat penyunting ditutup, tab disembunyikan, dan halaman pergi.
+`useAutosave` saves 600 ms after the last keystroke. It also saves when the editor closes, when the tab is hidden, and when the page goes away.
 
-Halaman yang pergi butuh perlakuan khusus. Chrome membatalkan semua tulisan IndexedDB yang belum selesai saat itu, jadi teks terakhir bisa hilang. Karena itu `putSafely` (`src/db/database.ts`) bekerja begini:
+A page that goes away needs special care. Chrome cancels every IndexedDB write that is still running at that moment, so the last words could get lost. This is what `putSafely` (`src/db/database.ts`) does about it:
 
-1. Salin baris ke `localStorage`, yang ditulis seketika, dengan kunci `makoto-unsaved/<tabel>/<id>`.
-2. Tulis ke IndexedDB. Setelah selesai, hapus salinannya.
-3. Kalau salinan masih ada saat aplikasi dibuka lagi, masukkan ke database, kecuali baris di sana lebih baru.
+1. Copy the row to `localStorage`, which is written at once, under the key `makoto-unsaved/<table>/<id>`.
+2. Write to IndexedDB, then delete the copy.
+3. If a copy is still there when the app opens again, put it into the database, unless the row there is newer.
 
-Salinan hanya hidup sebentar dan tetap di perangkat yang sama.
+A copy lives only for a moment and never leaves the device.
 
 ## PWA
 
-- `vite-plugin-pwa` membuat manifest dan Service Worker (Workbox `generateSW`).
-- Semua aset hasil build masuk precache, termasuk potongan kode yang dimuat belakangan. Setelah kunjungan pertama, seluruh fitur jalan tanpa jaringan.
-- Navigasi apa pun jatuh ke `index.html` dari cache.
-- Data pengguna tidak pernah masuk cache Service Worker.
-- **Pembaruan.** Versi baru diunduh lalu menunggu. `UpdatePrompt` menawarkan "Muat ulang". Setelah disetujui, Service Worker baru mengambil alih dan halaman dimuat ulang. Sebelum itu versi lama tetap jalan.
-- **Skrip utama yang terputus.** Chrome sesekali memutus skrip yang sedang dikirim Service Worker, dan layar tetap kosong. Skrip kecil di `index.html` memuat ulang satu kali. Kalau gagal lagi, muncul pesan dan tombol. Uji beban: 7 dari 9.782 muatan terputus, semuanya pulih sendiri.
-- **`index.html` dibuka dengan klik dua kali.** Modul JavaScript tidak jalan dari `file://`. Skrip yang sama mengenalinya dan memberi cara yang benar. Versi `file://` sengaja tidak dibuat, karena datanya akan terpisah dari aplikasi yang terpasang.
+- `vite-plugin-pwa` creates the manifest and the service worker (Workbox `generateSW`).
+- Every build asset is precached, including code that loads later. After the first visit, all features work without a network.
+- Any navigation falls back to `index.html` from the cache.
+- User data never goes into the service worker cache.
+- **Updates.** A new version downloads and then waits. `UpdatePrompt` offers to reload. After the user agrees, the new service worker takes over and the page reloads. Until then the old version keeps running.
+- **Cut-off main script.** Now and then Chrome cuts off a script that the service worker is sending, and the screen stays empty. A small script in `index.html` reloads the page once. If that fails too, a message and a button appear. In a stress test, 7 of 9,782 loads were cut off, and all of them recovered on their own.
+- **`index.html` opened with a double-click.** JavaScript modules do not run from `file://`. The same script notices this and explains what to do instead. There is no `file://` version on purpose, because its data would be separate from the installed app.
 
-## Keputusan teknis
+## Technical decisions
 
-| Keputusan | Alasan |
+| Decision | Reason |
 | --- | --- |
-| Hash router dan `base: './'` | Hosting statis apa pun bisa dipakai, termasuk subfolder GitHub Pages, tanpa aturan rewrite. Muat ulang di halaman dalam tidak pernah 404 |
-| TypeScript 6.0, bukan 7.1 | `typescript-eslint` 8 baru mendukung TypeScript di bawah 6.1 |
-| Tipe diturunkan dari skema Zod | Satu definisi untuk validasi dan tipe, tidak bisa berbeda |
-| Periode aktif per kebiasaan | Arsip dan pemulihan tidak mengubah persentase hari yang sudah lewat |
-| Log menyimpan `completed: false`, bukan dihapus | Membedakan hari yang dicatat nol dari hari tanpa catatan |
-| Catatan P.A.U.S.E menjadi jurnal | Pencarian, kalender, dan cadangan langsung berlaku tanpa tabel tambahan |
-| Filter jurnal disimpan di memori, bukan di URL | Kata pencarian dan suasana hati tidak masuk riwayat browser |
-| GitHub Pages lewat GitHub Actions | Gratis, HTTPS, dan tidak butuh akun lain. Push ke `main` menjalankan tes, build, lalu terbit |
-| Manifest tanpa `id` | Di subfolder, `./` dibaca sebagai akar domain, jadi aplikasi bisa tertukar dengan PWA lain di sana. Tanpa `id`, identitasnya `start_url` |
-| Service Worker mode `prompt` | Pembaruan tidak memuat ulang halaman saat pengguna sedang menulis |
-| `clientsClaim: true` | Tanpa ini, kunjungan pertama baru siap offline setelah dimuat ulang |
-| Halaman Analitik dimuat terpisah | Recharts sepertiga dari seluruh kode dan hanya dipakai di sana |
-| Peringatan Vite "chunk di atas 500 kB" dibiarkan | Berkas itu diunduh sekali, lalu selalu dibaca dari perangkat |
-| Tema dicerminkan ke `localStorage` | IndexedDB asinkron. Tanpa cermin, layar berkedip saat dibuka |
-| Pengingat hanya saat aplikasi hidup | Notifikasi terjadwal butuh server push, dan V1 tanpa backend |
-| Toast juga dipasang di dalam dialog | Pesan di luar dialog modal menjadi redup, tidak bisa ditekan, dan tidak dibacakan pembaca layar |
-| Font dibundel (subset Latin) | Tidak ada permintaan jaringan ke pihak ketiga |
+| Hash router and `base: './'` | Any static host works, including a GitHub Pages subfolder, without rewrite rules. Reloading an inner page never returns a 404 |
+| TypeScript 6.0, not 7.1 | `typescript-eslint` 8 only supports TypeScript below 6.1 |
+| Types derived from the Zod schemas | One definition for validation and types, so the two cannot differ |
+| Active periods per habit | Archiving and restoring do not change the percentages of past days |
+| Logs store `completed: false` instead of being deleted | This tells a day recorded as zero apart from a day without records |
+| P.A.U.S.E notes are journal entries | Search, the calendar, and backups work for them without another table |
+| Journal filters are kept in memory, not in the URL | Search words and moods do not end up in the browser history |
+| A small `t()` instead of an i18n library | Two languages and a few hundred texts do not need one. If a third language comes, the texts should move to a catalog |
+| Reload when the language changes | Otherwise every constant and label would have to become a function. Switching is rare |
+| Built-in texts are translated when read, not in the database | No migration, the same backup format as before, and a backup works in both languages |
+| The language is not detected from the device | The primary language is Indonesian, and the app does not change for people who already use it |
+| Deleting all data keeps the language | The language says nothing about the user, and the welcome screen has to stay readable |
+| GitHub Pages through GitHub Actions | It is free, has HTTPS, and needs no other account. A push to `main` runs the tests, builds, and publishes |
+| Manifest without an `id` | In a subfolder, `./` would mean the root of the domain, and the app could be mixed up with another PWA there. Without an `id`, its identity is `start_url` |
+| Service worker in `prompt` mode | An update does not reload the page while the user is writing |
+| `clientsClaim: true` | Without it, the first visit is not ready for offline use until the page is reloaded |
+| The Analytics page loads separately | Recharts is a third of all code and is used only there |
+| Vite's "chunk larger than 500 kB" warning is left alone | The file is downloaded once and then always read from the device |
+| The theme is mirrored to `localStorage` | IndexedDB is asynchronous. Without the mirror, the screen flashes when the app opens |
+| Reminders only while the app is alive | Scheduled notifications need a push server, and V1 has no backend |
+| Toasts are also mounted inside dialogs | Outside a modal dialog, a message is dimmed, cannot be pressed, and is not read out by a screen reader |
+| Bundled fonts (Latin subset) | No network request goes to a third party |
+| Tailwind scans only `src/` and `index.html` | By default it reads the documents as well. Words such as "static" turned into CSS, and editing a document would have published an update of the app |
 
-## Desain
+## Design
 
-Pembacaan: aplikasi latihan harian pribadi untuk satu orang, dalam bahasa visual almanak malam. ENERGY 1, RHYTHM 2, MOTION 1.
+Reading this as: a personal daily practice app for one person, in the visual language of a night almanac. ENERGY 1, RHYTHM 2, MOTION 1.
 
-Motifnya fase bulan, dan motif itu membawa data. Bagian terang bulan sama persis dengan porsi yang selesai. Bulan terisi dari bawah karena di dekat khatulistiwa sabit muda memang tampak telentang. Cincin putus-putus berarti tidak ada catatan, cakram gelap berarti nol.
+The motif is the phase of the moon, and it carries data. The lit part of a moon is exactly the share that is done. It fills from below because a young crescent near the equator really does look like it is lying on its back. A dashed ring means no record, and a dark disc means zero.
 
-| Pilihan | Alasan |
+| Choice | Reason |
 | --- | --- |
-| Malam sebagai tema bawaan | Identitas produk, dan refleksi dilakukan sebelum tidur. Tema siang tetap ada untuk dipakai di luar ruangan |
-| Biru `#8BA9D6` hanya untuk aksi dan fokus | Satu aksen, supaya hal yang bisa ditekan langsung terlihat |
-| Bulan besar di Beranda tanpa kartu | Satu titik fokus per layar. Kartu dipakai untuk hal pendukung |
-| Jarak antarbagian lebih lebar daripada jarak dalam bagian | Kelompok terbaca dari ruang kosong, tanpa garis tambahan |
-| Kartu datar tanpa bayangan | Beda warna permukaan sudah cukup memisahkan. Bayangan hanya untuk dialog, toast, dan pesan pembaruan yang memang melayang |
-| Radius 16px kartu, 10px kontrol | Wadah dan kontrol dapat dibedakan dari bentuknya |
-| Space Grotesk, Inter, Geist Mono | Ditetapkan spesifikasi. Mono hanya untuk angka |
-| Ikon Lucide | Ditetapkan spesifikasi. Dipakai di navigasi dan tombol aksi, tidak sebagai hiasan kartu |
-| Tata letak bento di Beranda | Ditetapkan spesifikasi. Ukuran kartu mengikuti seberapa sering isinya dipakai |
-| Grafik memakai warna bulan (`--moon-lit`, `--moon-past`) | Satu bahasa dengan Beranda dan kalender: terang berarti selesai. Asesmen pembanding digambar lebih redup, dan bedanya diuji untuk buta warna di kedua tema |
-| Kartu dimensi memakai container query | Lebarnya berubah saat bilah samping dilipat, bukan hanya karena lebar layar |
-| Satu gerak: bulan di Beranda tumbuh ke nilainya dalam 0,9 detik | Mata langsung tertuju ke hasil hari ini, lalu layar diam. Semua gerak mati kalau perangkat meminta gerak dikurangi |
+| Night as the default theme | It is the identity of the product, and people reflect before they sleep. The day theme is there for use outdoors |
+| Blue `#8BA9D6` only for actions and focus | With a single accent, anything that can be pressed stands out right away |
+| The large moon on Home has no card | One focal point per screen. Cards are for supporting content |
+| More space between sections than inside them | Empty space shows what belongs together, without extra lines |
+| Flat cards without shadows | The difference in surface color separates them well enough. Shadows are for things that really float: dialogs, toasts, and the update message |
+| Radius of 16px for cards, 10px for controls | The shape alone tells a container from a control |
+| Space Grotesk, Inter, Geist Mono | Set by the specification. Mono is only for numbers |
+| Lucide icons | Set by the specification. They appear in the navigation and on action buttons, not as card decoration |
+| Bento layout on Home | Set by the specification. Card sizes follow how often their content is used |
+| Charts use the moon colors (`--moon-lit`, `--moon-past`) | The same language as Home and the calendars: bright means done. The assessment used for comparison is drawn dimmer, and the difference was checked for color blindness in both themes |
+| The dimension card uses a container query | Its width also changes when the sidebar collapses, not only with the screen |
+| One movement: the moon on Home grows to its value in 0.9 seconds | The eye goes to today's result, and then the screen is still. All movement stops when the device asks for reduced motion |
 
-Token warna (tema malam dan siang) ada di `src/styles/index.css`. Semua pasangan teks lolos WCAG AA di kedua tema.
+The color tokens for both themes are in `src/styles/index.css`. Every text and background pair passes WCAG AA in both themes.

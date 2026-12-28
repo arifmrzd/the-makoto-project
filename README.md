@@ -1,16 +1,22 @@
 # THE MAKOTO PROJECT
 
-Aplikasi pengembangan diri 12 minggu untuk satu orang: kebiasaan harian, jurnal, latihan P.A.U.S.E, asesmen mingguan, dan analitik. Setelah kunjungan pertama, aplikasi jalan tanpa internet. Semua data tinggal di perangkatmu. Tidak ada akun, server, atau pelacak.
+A 12-week self-development app for one person: daily habits, a journal, P.A.U.S.E practice, a weekly assessment, and analytics. After the first visit it runs without internet. All data stays on your device. There is no account, no backend, and no tracker.
 
-**Buka aplikasinya: https://arifmrzd.github.io/the-makoto-project/**
+**Open the app: https://arifmrzd.github.io/the-makoto-project/**
 
 > Quiet mind. Strong will. Meaningful life.
 
-Sikap yang dilatih terinspirasi dari ketenangan, kemandirian, dan empati Makoto Yuki di Persona 3. Ini proyek pribadi. Tidak terkait dengan Atlus atau SEGA, dan tidak memakai gambar, musik, atau teks dari gimnya.
+The attitude it trains is inspired by the calm, independence, and empathy of Makoto Yuki in Persona 3. This is a personal project. It is not affiliated with Atlus or SEGA, and it uses no images, music, or text from the game.
 
-## Menjalankan di komputer
+## Language
 
-Butuh [Node.js](https://nodejs.org) 22.22 atau lebih baru.
+The app speaks Indonesian and English, and opens in Indonesian. Press **English** on the first screen, or switch later in Profil > Pengaturan > Bahasa. In English, that page is Profile > Settings > Language. The app reloads in the new language and remembers it on this device.
+
+Only the text that comes with the app is translated. Your own words stay the way you wrote them, including the name of a starter habit that you changed.
+
+## Run it on a computer
+
+You need [Node.js](https://nodejs.org) 22.22 or newer.
 
 ```powershell
 npm install
@@ -24,81 +30,82 @@ npm run build
 npm run preview
 ```
 
-Buka http://localhost:4173. Setelah terbuka sekali, terminal boleh ditutup. Aplikasi tetap bisa dibuka di alamat itu, tanpa server dan tanpa internet. Supaya punya ikon sendiri, [pasang ke perangkat](#memasang-ke-perangkat).
+Open http://localhost:4173. Once the app has loaded, you can close the terminal. It still opens at that address, without a server and without internet. To give it an icon of its own, [install it](#install-it-on-a-device).
 
-- **Kapan internet dipakai:** saat `npm install`, saat pertama kali membuka alamat hosting, dan saat mengambil versi baru. Selain itu tidak pernah.
-- **`index.html` tidak bisa dibuka dengan klik dua kali.** Browser melarang aplikasi jalan langsung dari berkas. Ini bukan soal internet.
-- **Alamat `localhost:4173` juga dipakai proyek Vite lain.** Untuk pemakaian harian, pakai https://arifmrzd.github.io/the-makoto-project/.
+- **When it uses the internet:** during `npm install`, on the first visit to the hosted address, and to fetch a new version. At no other time.
+- **Double-clicking `index.html` does not work.** Browsers do not let an app run straight from a file. Being offline is not the cause.
+- **Other Vite projects use `localhost:4173` too.** For daily use, open https://arifmrzd.github.io/the-makoto-project/.
 
-Untuk mengubah kode, pakai mode pengembangan di http://localhost:5173. Pemasangan dan mode offline tidak aktif di sana.
+To change the code, use development mode at http://localhost:5173. Installation and offline use are turned off there.
 
 ```powershell
 npm run dev
 ```
 
-## Memakai aplikasi
+## Use the app
 
-Pertama kali dibuka, aplikasi menanyakan nama panggilan, moto, dan tanggal mulai. Tujuh kebiasaan awal dan isi 12 minggu langsung disiapkan.
+On the first visit the app asks for a display name, a motto, and a start date. Seven starter habits and the content of all 12 weeks are ready right after that.
 
-| Menu | Isi |
+| Page | What you find there |
 | --- | --- |
-| Beranda | Progres hari ini, daftar kebiasaan, fokus harian, runtunan, minggu yang sedang jalan |
-| Perjalanan | 4 fase dan 12 minggu: tujuan, panduan, tugas, tanda berhasil, refleksi |
-| Kebiasaan | Tambah, ubah, arsipkan, pulihkan, dan isi hari yang terlewat lewat kalender |
-| Jurnal | Tulis, cari, saring menurut suasana hati, tag, dan tanggal. Tersimpan sendiri saat kamu mengetik |
-| Analitik | Asesmen mingguan 7 dimensi dan grafik dari data yang kamu catat |
-| Profil | Personal Code, P.A.U.S.E, pengaturan, data dan cadangan |
+| Home | Today's progress, the habit list, the focus of the day, your streak, the current week |
+| Journey | 4 phases and 12 weeks: goal, guidance, tasks, signs of success, reflection |
+| Habits | Add, edit, archive, and restore habits, and fill in missed days from the calendar |
+| Journal | Write, search, and filter by mood, tag, and date. Entries save themselves as you type |
+| Analytics | A weekly assessment of 7 dimensions, and charts of what you recorded |
+| Profile | Personal Code, P.A.U.S.E, settings, data and backup |
 
-Satu hari dihitung berhasil kalau minimal 70% kebiasaan aktif selesai. Ambang ini bisa diubah di Profil > Pengaturan.
+A day counts as successful when at least 70% of the active habits are done. You can change this threshold in Profile > Settings.
 
-Asesmen adalah refleksi pribadi, bukan diagnosis. Kalau perasaanmu berat dan berlangsung lama, bicaralah dengan orang yang kamu percaya atau tenaga profesional.
+The assessment is a personal reflection, not a diagnosis. If you have been feeling weighed down for a long time, talk to someone you trust or to a professional.
 
-### Memasang ke perangkat
+### Install it on a device
 
-Buka https://arifmrzd.github.io/the-makoto-project/ di perangkatnya, lalu:
+Open https://arifmrzd.github.io/the-makoto-project/ on that device, then:
 
-- **Android, Chrome:** menu titik tiga, lalu Tambahkan ke layar utama atau Instal aplikasi.
-- **Komputer, Chrome atau Edge:** ikon pasang di ujung kanan bilah alamat.
-- **iPhone, Safari:** tombol Bagikan, lalu Tambahkan ke Layar Utama. Belum pernah dites.
+- **Android, Chrome:** the three-dot menu, then Add to Home screen or Install app.
+- **Computer, Chrome or Edge:** the install icon at the right end of the address bar.
+- **iPhone, Safari:** the Share button, then Add to Home Screen. This has not been tested.
 
-## Cadangan
+## Backups
 
-**Data hanya ada di browser yang kamu pakai.** Data itu hilang kalau kamu membersihkan data situs, menghapus browser, atau memakai mode privat. Browser juga boleh menghapusnya saat ruang perangkat habis. Tidak ada server, jadi tidak ada yang bisa mengembalikannya selain berkas cadanganmu. Buat cadangan seminggu sekali.
+**Your data exists only in the browser you use.** It is lost when you clear the site data, remove the browser, or use a private window. The browser may also delete it when the device runs out of space. There is no server, so only your own backup file can bring it back. Make a backup once a week.
 
-Semua ini ada di Profil > Data dan cadangan:
+Everything is in Profile > Data and backup:
 
-- **Membuat cadangan:** tekan Unduh cadangan. Berkas `makoto-cadangan-<tanggal>.json` berisi semua data, termasuk isi jurnal, dan tidak dikunci. Simpan di tempat yang hanya bisa kamu buka, sebaiknya di luar perangkat ini.
-- **Memulihkan:** pilih berkasnya, periksa pratinjaunya, lalu setujui. Pemulihan **mengganti** semua data di perangkat itu, tidak menggabungkan. Berkas yang rusak atau dari aplikasi lain ditolak, dan data lama tidak tersentuh.
-- **Pindah perangkat atau pindah alamat situs:** buat cadangan di tempat lama, pulihkan di tempat baru.
-- **Mulai dari awal:** menghapus semuanya setelah kamu mengetik HAPUS.
+- **Make a backup:** press Download backup. The file `makoto-backup-<date>.json` contains all data, including your journal, and it is not locked. Keep it where only you can open it, preferably not on this device.
+- **Restore:** choose the file, check the preview, then agree. Restoring **replaces** all data on that device and does not merge. The app refuses a broken file or one from another app, and your old data stays untouched.
+- **Move to another device or site address:** make a backup in the old place, then restore it in the new one. A backup made in one language also works in the other.
+- **Start over:** deletes everything after you type DELETE. Only the language you chose stays.
 
-## Menerbitkan
+## Publish it
 
-Setiap push ke cabang `main` menjalankan tes unit, membangun aplikasi, lalu menerbitkannya ke GitHub Pages. Kalau tes atau build gagal, versi lama tetap tayang. Prosesnya ada di [.github/workflows/deploy.yml](.github/workflows/deploy.yml).
+Every push to the `main` branch runs the unit tests, builds the app, and publishes it to GitHub Pages. If a test or the build fails, the old version stays online. The steps are in [.github/workflows/deploy.yml](.github/workflows/deploy.yml).
 
-Mau pakai hosting lain? Jalankan `npm run build`, lalu unggah isi folder `dist/` ke hosting statis mana pun.
+To use another host, run `npm run build` and upload the content of the `dist/` folder to any static host.
 
-- **HTTPS wajib.** Tanpa HTTPS, browser menolak pemasangan dan mode offline. Pengecualiannya hanya `localhost`.
-- **Subfolder boleh.** Contohnya `https://nama.github.io/makoto/`. Tidak perlu aturan pengalihan alamat.
-- **Jangan simpan `index.html` dan `sw.js` lama-lama di cache server.** Berkas di `assets/` boleh, karena namanya berubah tiap kali isinya berubah.
-- **Data menempel pada alamat.** Ganti domain berarti mulai kosong. Minta cadangan dibuat dulu di alamat lama.
-- **Satu domain, satu tempat penyimpanan.** Semua situs di `nama.github.io` berbagi penyimpanan browser. Membersihkan data situs untuk satu situs menghapus semuanya, dan kode di situs lain di domain itu bisa membaca jurnal ini. Jangan pasang skrip pihak ketiga di sana, atau pakai domain sendiri.
-- **Pembaruan:** terbitkan build baru. Saat aplikasi dibuka lagi, muncul pesan "Versi baru sudah siap". Versi lama tetap jalan sampai kamu menekan Muat ulang, jadi tulisan tidak terpotong.
+- **HTTPS is required.** Without it, browsers refuse installation and offline use. The only exception is `localhost`.
+- **A subfolder is fine**, for example `https://name.github.io/makoto/`. You do not need redirect rules.
+- **Do not let the server cache `index.html` and `sw.js` for long.** The files in `assets/` are safe to cache, because their names change whenever their content changes.
+- **Data belongs to the address.** A new domain starts empty. Make a backup at the old address first.
+- **One domain, one storage.** All sites on `name.github.io` share the same browser storage. Clearing the site data of one clears it for all of them, and code on another site there can read this journal. Do not add third-party scripts there, or use a domain of your own.
+- **Updates:** publish a new build. The next time the app opens, it says "A new version is ready". The old version keeps running until you press Reload, so your writing is never cut off.
 
-Sudah dites di GitHub Pages, dan di server statis lokal di akar maupun di subfolder.
+This was tested on GitHub Pages, and on a local static server both at the root and in a subfolder.
 
-## Batas versi ini
+## Limits of this version
 
-- Pengingat hanya muncul selama aplikasi terbuka atau masih hidup di latar. Notifikasi terjadwal butuh server, dan aplikasi ini tidak punya.
-- Data tidak tersinkron antar perangkat.
-- Semua tes dijalankan di Chrome, dengan ukuran layar ponsel, tablet, dan desktop. Safari dan Firefox belum dites.
+- Reminders appear only while the app is open or still alive in the background. Scheduled notifications need a server, and this app has none.
+- Data does not sync between devices.
+- The description that browsers and search engines read is Indonesian in both languages, because it is fixed when the app is built.
+- All tests ran in Chrome, at phone, tablet, and desktop sizes. Safari and Firefox are untested.
 
-## Untuk pengembang
+## For developers
 
-| Dokumen | Isi |
+| Document | Content |
 | --- | --- |
-| [docs/PRD.md](docs/PRD.md) | Ruang lingkup dan aturan produk |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Lapisan kode, rute, dan alasan tiap keputusan |
-| [docs/DATABASE.md](docs/DATABASE.md) | Tabel, migrasi, format cadangan |
-| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Perintah, tes, dan bukti kriteria penerimaan |
-| [docs/QA.md](docs/QA.md) | Laporan uji rilis dan catatan klik tiap kontrol |
+| [docs/PRD.md](docs/PRD.md) | Scope and product rules |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Code layers, routes, languages, and the reason for each decision |
+| [docs/DATABASE.md](docs/DATABASE.md) | Tables, migrations, backup format |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Commands, tests, and evidence for the acceptance criteria |
+| [docs/QA.md](docs/QA.md) | Release test report and a log of every control clicked |

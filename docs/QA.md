@@ -1,290 +1,304 @@
-# Laporan uji rilis
+# Release test report
 
-28 Desember 2026. Google Chrome 159, Windows 11, Node 26.15.
+Version 1.1.0, 28 December 2026. Google Chrome 159, Windows 11, Node 26.15.
 
-## Hasil
+## Result
 
-| Pemeriksaan | Hasil |
+| Check | Result |
 | --- | --- |
-| Tes unit dan integrasi, `npm test` | 197 lolos, 0 gagal |
-| Tes browser, `npm run test:e2e` | 96 lolos, 0 gagal, ukuran ponsel dan desktop |
-| TypeScript, ESLint, build | Tanpa galat. Satu peringatan ukuran berkas, alasannya di [ARCHITECTURE.md](ARCHITECTURE.md#keputusan-teknis) |
-| Klik semua kontrol | 438 langkah di alamat terbitan, 0 gagal, 0 pesan konsol |
-| Aksesibilitas | 18 halaman, dua tema, dua lebar. 20 catatan sisa sudah diperiksa dan aman: 12 grup bawaan browser atau Recharts tanpa nama, 8 ikon kalender yang memakai cincin fokus milik browser |
-| Halangan pemasangan menurut Chrome | Tidak ada |
+| Unit and integration tests, `npm test` | 215 passed, 0 failed |
+| Browser tests, `npm run test:e2e` | 106 passed, 0 failed, at phone and desktop size |
+| TypeScript, ESLint, build | No errors. One warning about file size, explained in [ARCHITECTURE.md](ARCHITECTURE.md#technical-decisions) |
+| Every control clicked | 1,102 steps in ten rounds, in two languages. 0 failed, 0 console messages |
+| Accessibility | 18 pages, two themes, two widths, two languages. The 20 remaining notes per language were checked and are harmless: 12 unnamed groups that come from the browser or Recharts, and 8 calendar icons that use the browser's own focus ring |
+| Obstacles to installation according to Chrome | None |
+| Style sheet, now built only from the app's own files | 68 screenshots are identical before and after this change |
 
-## Tanpa server dan tanpa internet
+## Two languages
 
-1. Aplikasi dibuka sekali dari server lokal.
-2. Server dimatikan, jaringan diputus, Chrome ditutup.
-3. Chrome dibuka lagi. Onboarding, centang kebiasaan, jurnal, minggu, analitik, asesmen, P.A.U.S.E, dan data semuanya jalan.
-4. Chrome ditutup dan dibuka sekali lagi. Centang dan jurnal masih ada.
+- The click log below was run in Indonesian and in English. Every text that appeared in English was recorded, 1,074 different ones. Nothing Indonesian was left, apart from two things that are meant to be: the name of the language itself, and the error screen, which shows both languages.
+- 19 addresses were measured at 320, 360, 412, 768, 1024, and 1280 pixels in both languages. No element leaves its card, and no label or choice is cut off.
+- A backup made in Indonesian was restored in English, and the other way around. The built-in texts follow the language of the device, and the user's own texts are identical.
 
-Tidak ada pesan galat. Selama 15 halaman dibuka dan dipakai, aplikasi hanya menghubungi alamatnya sendiri. Tidak ada tautan ke luar.
+English words are longer, and that broke three things. All three are fixed, and each has a test:
 
-## Alamat terbitan
+| Defect | Fix |
+| --- | --- |
+| The table of the seven dimensions was up to 37 pixels wider than its card on a 320 pixel screen | A shorter column title, and dates may take two lines |
+| Two labels of the radar chart were cut off by up to 7 pixels | The center of the chart moves left in English |
+| The longest choice under Score shown was cut off by 13 pixels | A shorter name |
+
+## Without a server and without internet
+
+1. The app was opened once from a local server.
+2. The server was stopped, the network was cut, and Chrome was closed.
+3. Chrome was opened again. Onboarding, checking habits, the journal, weeks, analytics, the assessment, P.A.U.S.E, and the data page all worked.
+4. Chrome was closed and opened once more. The checked habit and the journal entry were still there.
+
+There were no error messages. While 15 pages were open and in use, the app only contacted its own address. It has no links to other sites.
+
+## Published address
 
 https://arifmrzd.github.io/the-makoto-project/
 
-- Chrome tidak melaporkan halangan pemasangan. Aplikasi dikenali lewat alamatnya sendiri, tidak tertukar dengan situs lain di domain itu.
-- Dibuka sekali dengan ukuran ponsel, lalu internet diputus dan browser ditutup. Setelah dibuka lagi, onboarding, kebiasaan, jurnal, dan semua halaman jalan, dan data bertahan.
-- Isi berkasnya sama dengan build lokal yang dites.
+## Not tested
 
-## Belum diuji
+- Safari and Firefox.
+- Installation on a real phone.
+- The English texts have not been read by a native speaker.
 
-- Safari dan Firefox.
-- Pemasangan di ponsel sungguhan.
+## Click log
 
-## Catatan klik
-
-Dijalankan empat kali: tema Malam dan Siang, ukuran ponsel (109 langkah) dan desktop (110 langkah). Semuanya berhasil.
+Eight rounds covered Indonesian and English, the Night and Day themes, and phone and desktop size, with 109 to 111 steps each. After them, one last change removed unused styles from the style sheet. On that final build, both languages were clicked through once more, in the Night theme at phone size, with 111 steps each. Everything worked. The names below are the English ones.
 
 ### Onboarding
 
-| Yang dilakukan | Yang terjadi |
+| Action | Result |
 | --- | --- |
-| Lihat programnya | empat fase tampil |
-| Kembali | langkah pertama |
-| Siapkan program saya | formulir, Kembali, lalu daftar fase |
-| Kirim kosong | "Nama wajib diisi" |
-| Nama, moto, tanggal, Mulai program | Beranda |
+| The language button, twice | reloads in the other language, then back again |
+| See the program | four phases appear |
+| Back | first step |
+| Set up my program | the form, Back, then the list of phases |
+| Submit an empty form | "Enter a name" |
+| Name, motto, date, Start the program | Home |
 
 ### Menu
 
-| Yang dilakukan | Yang terjadi |
+| Action | Result |
 | --- | --- |
-| Menu Perjalanan | Perjalanan |
-| Menu Kebiasaan | Kebiasaan |
-| Menu Jurnal | Jurnal |
-| Menu Analitik | Analitik |
-| Menu Profil | Profil |
-| Menu Beranda | Selamat malam, Arif |
-| Lewati ke isi halaman | fokus pindah ke isi |
-| Ciutkan menu (desktop saja) | hanya ikon, menu tetap jalan, lalu lebar lagi |
+| Journey | Journey |
+| Habits | Habits |
+| Journal | Journal |
+| Analytics | Analytics |
+| Profile | Profile |
+| Home | Good evening, Arif |
+| Skip to content | focus moves to the content |
+| Collapse menu (desktop only) | only icons, the menu still works, then wide again |
 
-### Beranda
+### Home
 
-| Yang dilakukan | Yang terjadi |
+| Action | Result |
 | --- | --- |
-| Bulan hari ke-1 | Senin, 4 Januari 2027 |
-| Bulan hari ke-3 | Rabu, 6 Januari 2027 |
-| Bulan hari ke-7 | Minggu, 10 Januari 2027 |
-| Hari yang belum tiba | centang mati, fokus boleh ditulis |
-| Tujuh kebiasaan dicentang satu per satu | persen naik sampai 100% |
-| Satu centang dilepas | 86% |
-| Fokus hari ini | Tersimpan, bertahan setelah muat ulang |
-| Kelola | Kebiasaan |
-| Buka minggu 1 | Memberi nama pada emosi |
-| Tulis refleksi hari ini | Refleksi harian |
-| Jalani P.A.U.S.E | P.A.U.S.E |
-| Isi asesmen mingguan | Asesmen mingguan |
-| Buka detail hari ini | Rabu, 6 Januari 2027 |
-| Jurnal terakhir | jurnal itu |
+| Moon of day 1 | Monday, 4 January 2027 |
+| Moon of day 3 | Wednesday, 6 January 2027 |
+| Moon of day 7 | Sunday, 10 January 2027 |
+| A day that has not come yet | checkboxes are off, the focus can be written |
+| Seven habits checked one by one | the percentage climbs to 100% |
+| One of them unchecked | 86% |
+| Today's focus | Saved, and still there after a reload |
+| Manage | Habits |
+| Open week 1 | Naming your emotions |
+| Write today's reflection | Daily reflection |
+| Go through P.A.U.S.E | P.A.U.S.E |
+| Take the weekly assessment | Weekly assessment |
+| Open today's details | Wednesday, 6 January 2027 |
+| Latest journal entry | that entry |
 
-### Perjalanan
+### Journey
 
-| Yang dilakukan | Yang terjadi |
+| Action | Result |
 | --- | --- |
-| 12 minggu dibuka satu per satu, tautan kembali jalan | jalan |
-| Minggu 1, semua tugas dicentang | langkah bertambah |
-| Minggu 1, Tandai minggu selesai | pesan, tombol pesan ditutup |
-| Minggu 1, Buka lagi | bisa ditutup lagi |
-| Minggu 1, refleksi | Tersimpan, bertahan setelah muat ulang |
-| Minggu 1, Minggu 2 | maju, saran minggu 1, lalu kembali |
-| Minggu 2, tombol Minggu 1 | mundur |
+| 12 weeks opened one by one, then the back link | works |
+| Week 1, every task checked | the number of steps goes up |
+| Week 1, Mark week as complete | a message, closed with its button |
+| Week 1, Reopen | can be completed again |
+| Week 1, reflection | Saved, and still there after a reload |
+| Week 1, Week 2 | goes forward, suggests week 1, then goes back |
+| Week 2, the Week 1 button | goes back |
 
-### Kebiasaan
+### Habits
 
-| Yang dilakukan | Yang terjadi |
+| Action | Result |
 | --- | --- |
-| Tambah kebiasaan | dialog, Escape menutup, fokus kembali |
-| Dialog Batal | tertutup |
-| Nama kosong | pesan, lalu tersimpan |
-| Delapan centang bisa dilepas dan dipasang | jalan |
-| Kalender bulan sebelumnya dan berikutnya | jalan |
-| Tanggal di kalender | detail hari |
-| Tautan riwayat | detail kebiasaan |
-| Detail kebiasaan, Ubah | nama baru |
-| Detail kebiasaan, kalender mundur dan maju, tanggal | detail hari |
-| Detail kebiasaan, Arsipkan lalu Batal | tetap aktif |
-| Detail kebiasaan, Arsipkan | pesan, Aktifkan lagi, lalu aktif |
-| Daftar arsip dibuka, nama | detail, Aktifkan lagi, lalu kembali ke daftar hari ini |
+| Add habit | a dialog, Escape closes it, focus returns |
+| Cancel in the dialog | closed |
+| Empty name | a message, then saved |
+| Eight checkboxes unchecked and checked | works |
+| Calendar, previous and next month | works |
+| A date in the calendar | day details |
+| History link | habit details |
+| Habit details, Edit | the new name |
+| Habit details, calendar back and forward, a date | day details |
+| Habit details, Archive, then Cancel | still active |
+| Habit details, Archive | a message, Reactivate, then active |
+| Archived list opened, a name | details, Reactivate, then back in today's list |
 
-### Detail hari
+### Day details
 
-| Yang dilakukan | Yang terjadi |
+| Action | Result |
 | --- | --- |
-| Sebelumnya dan Berikutnya | jalan |
-| Centang kebiasaan hari lampau | "1 dari 7" |
-| Tugas minggu dicentang | jalan |
-| Fokus dan catatan | Tersimpan, bertahan |
-| Tulis refleksi untuk tanggal ini | penyunting bertanggal sama |
-| Tautan jurnal | jurnal itu |
+| Previous and Next | works |
+| A habit on a past day checked | "1 of 7" |
+| A task of the week checked | works |
+| Focus and note | Saved, and still there |
+| Write a reflection for this date | the editor with the same date |
+| Link to a journal entry | that entry |
 
-### Jurnal
+### Journal
 
-| Yang dilakukan | Yang terjadi |
+| Action | Result |
 | --- | --- |
-| Tulis refleksi harian | enam pertanyaan |
-| Tulis bebas | penyunting, tanggal depan ditolak |
-| Penyunting, delapan pilihan suasana hati | jalan |
-| Penyunting, judul, isi, tag, status simpan, Selesai | terbaca |
-| Baca jurnal, Ubah | penyunting berisi teks |
-| Cari | 1 dari 2, Hapus saringan, lalu semua |
-| Tidak ada yang cocok | penjelasan |
-| Buka saringan | suasana hati, tag, dari, sampai |
-| Kalender dibuka | tanggal menyaring, bulan pindah, ditutup |
-| Daftar | jurnal, Hapus lalu Batal, lalu tetap ada |
-| Baca jurnal, Hapus jurnal | hilang dari daftar |
+| Write a daily reflection | six questions |
+| Write freely | the editor, which refuses a future date |
+| Editor, eight mood choices | works |
+| Editor, title, text, tags, save status, Done | readable |
+| Reading an entry, Edit | the editor with its text |
+| Search | 1 of 2, Clear filters, then all of them |
+| Nothing matches | an explanation |
+| Filters opened | mood, tag, from, to |
+| Calendar opened | a date filters, the month changes, closed again |
+| List | the entry, Delete, Cancel, and it is still there |
+| Reading an entry, Delete entry | gone from the list |
 
-### Analitik dan asesmen
+### Analytics and assessment
 
-| Yang dilakukan | Yang terjadi |
+| Action | Result |
 | --- | --- |
-| Analitik kosong, Isi asesmen | formulir, kembali, lalu Analitik |
-| Asesmen, kirim kosong | tujuh pesan, fokus ke yang pertama |
-| Asesmen, tujuh dimensi x lima skor bisa dipilih | jalan |
-| Asesmen, refleksi dan Simpan | Analitik |
-| Asesmen kedua | perbandingan muncul |
-| Asesmen, riwayat dibuka | refleksi terbaca |
-| Analitik, pilih asesmen lain, pembanding, tanpa pembanding | jalan |
-| Analitik, tiga rentang | jalan |
-| Analitik, delapan pilihan skor | judul grafik ikut |
-| Analitik, Buka perjalanan | Perjalanan |
+| Empty Analytics, Take the assessment | the form, back, then Analytics |
+| Assessment, submit empty | seven messages, focus on the first |
+| Assessment, each of the five scores for all seven dimensions | works |
+| Assessment, reflection and Save assessment | Analytics |
+| A second assessment | the comparison appears |
+| Assessment, history opened | the reflection is readable |
+| Analytics, another assessment, a comparison, No comparison | works |
+| Analytics, three ranges | works |
+| Analytics, eight choices under Score shown | the chart title follows |
+| Analytics, Open journey | Journey |
 
-### Profil
+### Profile
 
-| Yang dilakukan | Yang terjadi |
+| Action | Result |
 | --- | --- |
-| Ubah profil: nama kosong | pesan, simpan, lalu nama baru |
-| Dialog Batal | tertutup |
-| Personal Code | halaman, kembali, lalu Profil |
-| P.A.U.S.E | halaman, kembali, lalu Profil |
-| Pengaturan | halaman, kembali, lalu Profil |
-| Data dan cadangan | halaman, kembali, lalu Profil |
+| Edit profile: empty name | a message, save, then the new name |
+| Cancel in the dialog | closed |
+| Personal Code | the page, back, then Profile |
+| P.A.U.S.E | the page, back, then Profile |
+| Settings | the page, back, then Profile |
+| Data and backup | the page, back, then Profile |
 
 ### P.A.U.S.E
 
-| Yang dilakukan | Yang terjadi |
+| Action | Result |
 | --- | --- |
-| Lima huruf | langkahnya |
-| Contoh situasi | teks contoh berganti |
-| Tulis, Lanjut empat kali, Sebelumnya | tulisan masih ada |
-| Selesai dan baca catatan | jurnal, lalu Catatan sebelumnya, lalu jurnal |
-| P.A.U.S.E tanpa tulisan, Ulangi dari awal | langkah pertama |
+| Five letters | their steps |
+| Example situation | the example text changes |
+| Write, Next four times, Previous | the text is still there |
+| Finish and read the note | the entry, then Earlier notes, then the entry |
+| Finish without writing, Start again | first step |
 
-### Pengaturan
+### Settings
 
-| Yang dilakukan | Yang terjadi |
+| Action | Result |
 | --- | --- |
-| Tema Ikuti perangkat | tampilan gelap |
-| Tema Siang | tampilan terang |
-| Tema Malam | tampilan gelap |
-| Ambang 50% | minimal 4 selesai |
-| Ambang 60% | minimal 5 selesai |
-| Ambang 80% | minimal 6 selesai |
-| Ambang 100% | minimal 7 selesai |
-| Ambang 70% | minimal 5 selesai |
-| Pengingat dicentang | jam muncul, jam baru bertahan setelah muat ulang |
-| Jam dikosongkan | pesan |
-| Pengingat dimatikan | jam hilang |
-| Tautan kembali | Profil |
+| App language, the other language | reloads in that language, then back again |
+| Theme Match device | dark |
+| Theme Day | light |
+| Theme Night | dark |
+| Threshold 50% | at least 4 done |
+| Threshold 60% | at least 5 done |
+| Threshold 80% | at least 6 done |
+| Threshold 100% | at least 7 done |
+| Threshold 70% | at least 5 done |
+| Reminder checked | a time appears, and a new time survives a reload |
+| Time cleared | a message |
+| Reminder unchecked | the time disappears |
+| Back link | Profile |
 
-### Data dan cadangan
+### Data and backup
 
-| Yang dilakukan | Yang terjadi |
+| Action | Result |
 | --- | --- |
-| Data, Unduh cadangan | berkas berisi 10 tabel, waktu tercatat |
-| Data, berkas salah | alasan, tidak ada yang berubah |
-| Data, berkas benar | tabel perbandingan, Batal, lalu hilang |
-| Data, Unduh data sekarang | berkas |
-| Data, Ganti semua data: Batal | tetap, Ya, lalu pesan pulih |
-| Data, Minta penyimpanan permanen | jawaban browser tampil |
-| Data, Hapus semua data: Batal, kata salah | pesan |
-| Data, ketik HAPUS | onboarding, tidak ada sisa |
+| Download backup | a file with 10 tables, and the time is noted |
+| A wrong file | the reason, and nothing changes |
+| A correct file | a table for comparison, Cancel, then gone |
+| Download current data | a file |
+| Replace all data: Cancel | unchanged. Yes: a message that the data is restored |
+| Ask for permanent storage | the browser's answer appears |
+| Delete all data: Cancel, a wrong word | a message |
+| DELETE typed | onboarding, and nothing is left |
 
-### Keadaan khusus
+### Special situations
 
-| Yang dilakukan | Yang terjadi |
+| Action | Result |
 | --- | --- |
-| Halaman tak dikenal, Kembali ke Beranda | jalan |
-| Skrip utama hilang | penjelasan, Muat ulang, lalu aplikasi terbuka |
-| Penyimpanan diblokir | penjelasan, Rincian teknis terbuka, Muat ulang memuat ulang |
-| Versi baru, Nanti | pesan hilang, aplikasi tetap jalan |
-| Versi baru, Muat ulang | halaman dimuat ulang |
+| Unknown page, Back to Home | works |
+| Main script missing | an explanation, Reload, then the app opens |
+| Storage blocked | an explanation, Technical details open, Reload reloads |
+| New version, Later | the message disappears and the app keeps running |
+| New version, Reload | the page reloads |
 
-## Gerbang antislop
+## Antislop gate
 
-Kartu bento, ikon Lucide, dan tiga huruf itu biasanya ditandai antislop. Ketiganya diminta spesifikasi, jadi dipertahankan.
+Bento cards, Lucide icons, and these three fonts are things that antislop usually flags. The specification asks for all of them, so they stay.
 
-### Wajib
+### Required
 
-| Aturan | Hasil | Bukti |
+| Rule | Result | Evidence |
 | --- | --- | --- |
-| R-02 tanda pisah panjang | Lulus | Tidak ada di 157 berkas (`src`, `e2e`, `docs`, `public`, README, `index.html`) |
-| R-03 ponsel | Lulus | 15 alamat di lebar 320, 360, 430, 768, 1024, dan 1440 piksel, dua tema: tidak ada geser samping. 508 kontrol diukur di lebar 360 dan 1280, semuanya minimal 44 piksel |
-| R-17 angka | Lulus | Semua dihitung dari catatan. Tanpa catatan, yang tampil penjelasan, bukan nol |
-| R-18 testimoni | Lulus | Tidak ada |
-| R-23 aset | Lulus | Ikon aplikasi diminta spesifikasi bagian 9. Bentuk bulannya dirancang untuk proyek ini dan boleh diganti, berkasnya di `public/` |
-| R-24 menu | Lulus | Enam menu, semuanya membuka halaman nyata |
-| R-25 kontras | Lulus | 18 halaman, dua tema, dua lebar: tidak ada teks di bawah batas. Paling rendah 3,46, yaitu huruf P.A.U.S.E berukuran 48 dan 72 piksel, batasnya 3 |
-| R-26 kontrol mati | Lulus | Tidak ada. Lihat catatan klik |
-| R-27 keadaan | Lulus | Kosong, memuat, dan galat ada di semua halaman data. Penyimpanan diblokir dan skrip hilang juga dijelaskan |
-| R-28 FAQ | Lulus | Tidak ada |
-| R-32 papan ketik | Lulus | Tab dijalankan di semua halaman dan cincin fokus selalu terlihat. Escape menutup dialog, lalu fokus kembali ke tombol asal |
-| R-33 skrip penambal | Lulus | Tidak ada. Tampilan ditulis langsung di `src/` |
-| R-34 tema | Lulus | Malam dan Siang sama-sama diklik, diukur kontrasnya, dan dilihat |
-| R-35 dijalankan dan diklik | Lulus | 438 langkah di build terakhir, 0 gagal, 0 pesan konsol |
-| R-36 klaim | Lulus | Tidak ada klaim keamanan, kepatuhan, atau kecepatan |
-| R-37 arah desain | Lulus | Dari spesifikasi bagian 5. Pembacaannya ada di [ARCHITECTURE.md](ARCHITECTURE.md#desain) |
-| R-38 isi nyata | Lulus | 12 minggu ditulis penuh. Tidak ada TODO atau teks contoh |
-| R-39 semantik | Lulus | Nama kontrol, label, urutan judul, id, kursor, dan bahasa diperiksa di semua halaman. Gerak mati kalau perangkat memintanya |
-| R-40 media | Lulus | Tidak ada gambar, video, iframe, atau skrip pihak ketiga. Kecepatan tidak diukur, jadi tidak diklaim |
+| R-02 em dash | Pass | None in 158 files (`src`, `e2e`, `docs`, `public`, README, `index.html`) |
+| R-03 phones | Pass | 15 addresses at 320, 360, 430, 768, 1024, and 1440 pixels, two themes, two languages: no sideways scrolling, no table wider than its card, no choice cut off. In each language 246 controls were measured at 360 pixels and 262 at 1280 pixels, and all are at least 44 pixels in size |
+| R-17 numbers | Pass | All are calculated from records. Without records there is an explanation, not a zero |
+| R-18 testimonials | Pass | None |
+| R-23 assets | Pass | The app icon is asked for in section 9 of the specification. Its moon shape was designed for this project and may be replaced. The files are in `public/` |
+| R-24 menu | Pass | Six items, and each opens a real page |
+| R-25 contrast | Pass | 18 pages, two themes, two widths, two languages: no text is below the limit. The lowest is 3.46, for the P.A.U.S.E letters at 48 and 72 pixels, where the limit is 3 |
+| R-26 dead controls | Pass | None. See the click log |
+| R-27 states | Pass | Every page with data has an empty, a loading, and an error state. Blocked storage and a missing script are explained too |
+| R-28 FAQ | Pass | None |
+| R-32 keyboard | Pass | Tab was pressed through every page, and the focus ring is always visible. Escape closes a dialog, and focus returns to the button that opened it |
+| R-33 patch scripts | Pass | None. The interface is written directly in `src/` |
+| R-34 themes | Pass | Night and Day were both clicked through, measured for contrast, and looked at |
+| R-35 run and clicked | Pass | 1,102 steps in ten rounds, two of them on the final build. 0 failed, 0 console messages |
+| R-36 claims | Pass | No claims about security, compliance, or speed |
+| R-37 design direction | Pass | From section 5 of the specification. The design reading is in [ARCHITECTURE.md](ARCHITECTURE.md#design) |
+| R-38 real content | Pass | All 12 weeks are written in full, in both languages. There is no TODO and no sample text |
+| R-39 semantics | Pass | Names of controls, labels, heading order, ids, cursors, and the page language were checked on every page. Movement stops when the device asks for it |
+| R-40 media | Pass | No images, videos, iframes, or third-party scripts. Speed was not measured, so nothing is claimed about it |
 
-### Teknik yang butuh alasan
+### Techniques that need a reason
 
-| Aturan | Hasil | Bukti |
+| Rule | Result | Evidence |
 | --- | --- | --- |
-| R-01 gradien | Lulus | Tidak ada |
-| R-04 ikon | Lulus | Lucide diminta spesifikasi bagian 4. Dipakai di menu dan tombol aksi, tidak sebagai hiasan kartu |
-| R-06 huruf | Lulus | Tiga huruf ditetapkan spesifikasi bagian 5. Mono hanya untuk angka. Tidak ada label kapital berjarak lebar |
-| R-07 pola latar | Lulus | Tidak ada |
-| R-08 panah | Lulus | Satu, di tautan kembali, dan artinya memang kembali |
-| R-09 lencana | Lulus | Tidak ada |
-| R-10 kaca | Lulus | Tidak ada efek blur |
-| R-12 bayangan | Lulus | Hanya pada yang melayang: dialog, toast, pesan pembaruan, keterangan grafik |
-| R-13 pendar | Lulus | Tidak ada |
-| R-14 kartu | Lulus | Ukuran kartu Beranda mengikuti seberapa sering isinya dipakai |
-| R-19 gerak | Lulus | Satu gerak: bulan di Beranda tumbuh ke nilainya dalam 0,9 detik. Grafik tidak bergerak |
-| R-22 ilustrasi | Lulus | Tidak ada. Bulan adalah data |
+| R-01 gradients | Pass | None |
+| R-04 icons | Pass | Section 4 of the specification asks for Lucide. The icons are in the menu and on action buttons, not on cards as decoration |
+| R-06 fonts | Pass | Section 5 of the specification sets the three fonts. Mono is only for numbers. There are no widely spaced capital labels |
+| R-07 background patterns | Pass | None |
+| R-08 arrows | Pass | One, on the back link, and it does mean back |
+| R-09 badges | Pass | None |
+| R-10 glass | Pass | No blur effects |
+| R-12 shadows | Pass | Only on things that float: dialogs, toasts, the update message, chart tooltips |
+| R-13 glow | Pass | None |
+| R-14 cards | Pass | The card sizes on Home follow how often their content is used |
+| R-19 movement | Pass | One movement: the moon on Home grows to its value in 0.9 seconds. Charts do not move |
+| R-22 illustrations | Pass | None. The moon is data |
 
-### Hidup, bukan sekadar bersih
+### Alive, not just clean
 
-| Aturan | Hasil | Bukti |
+| Rule | Result | Evidence |
 | --- | --- | --- |
-| Dial | Lulus | ENERGY 1, RHYTHM 2, MOTION 1, ditulis sebelum membangun |
-| Sesuai dial | Lulus | Tenang, susunan tiap halaman mengikuti isinya, satu gerak |
-| Titik fokus | Lulus | Beranda: bulan besar. Halaman lain: judul, lalu isi utamanya |
-| Ruang kosong | Lulus | Jarak antarbagian lebih lebar daripada jarak di dalam bagian |
-| Aksen | Lulus | Satu biru untuk aksi dan fokus |
-| Motif | Lulus | Fase bulan, porsi terangnya sama dengan porsi yang selesai |
-| Pembacaan desain | Lulus | Almanak malam untuk latihan harian satu orang |
+| Dials | Pass | ENERGY 1, RHYTHM 2, MOTION 1, written down before building |
+| True to the dials | Pass | Calm, with the layout of each page following its content, and one movement |
+| Focal point | Pass | Home: the large moon. Other pages: the title, then the main content |
+| Empty space | Pass | There is more space between sections than inside them |
+| Accent | Pass | One blue for actions and focus |
+| Motif | Pass | The phase of the moon, whose lit part equals the share that is done |
+| Design reading | Pass | A night almanac for one person's daily practice |
 
-### Pengerjaan dan konsistensi
+### Craft and consistency
 
-| Aturan | Hasil | Bukti |
+| Rule | Result | Evidence |
 | --- | --- | --- |
-| C-1 niat | Lulus | Tiap keputusan besar punya alasan tertulis di ARCHITECTURE.md |
-| C-2 fungsi | Lulus | Semua kontrol bekerja |
-| C-3 isi | Lulus | Tidak ada bagian yang hanya mengisi templat |
-| C-4 ketahanan | Lulus | Dites kosong, penuh, galat, offline, dua tema, enam lebar, tanpa tetikus |
-| C-5 bukti | Lulus | Tidak ada angka atau klaim karangan |
-| R-05 tata letak | Lulus | Kartu bento diminta spesifikasi bagian 5 dan hanya dipakai di Beranda. Halaman lain berupa daftar, kalender, formulir, dan bacaan |
-| R-11 radius | Lulus | 16 piksel untuk kartu, 10 piksel untuk kontrol |
-| R-15 tombol | Lulus | Menyebut aksinya, misalnya "Siapkan program saya" dan "Unduh cadangan" |
-| R-16 kata jualan | Lulus | Tidak ada |
-| R-20 identitas | Lulus | Bulan telentang khas langit khatulistiwa, dan isinya data pengguna |
-| R-21 tema gelap | Lulus | Bawaan malam karena identitas produk dan refleksi sebelum tidur. Siang dan Ikuti perangkat tersedia |
-| R-29 warna | Lulus | Biru malam, perak, satu aksen biru, ditambah merah untuk hapus dan galat |
-| R-30 tiruan | Lulus | Tidak meniru produk lain |
-| R-31 alasan | Lulus | Tertulis di ARCHITECTURE.md bagian Desain |
+| C-1 intent | Pass | Every major decision has a written reason in ARCHITECTURE.md |
+| C-2 function | Pass | Every control works |
+| C-3 content | Pass | No section is there only to fill a template |
+| C-4 resilience | Pass | Tested empty, full, with errors, offline, in two themes and two languages, at six widths, and without a mouse |
+| C-5 evidence | Pass | No invented numbers or claims |
+| R-05 layout | Pass | Section 5 of the specification asks for bento cards, and only Home uses them. Other pages are lists, calendars, forms, and reading pages |
+| R-11 radius | Pass | 16 pixels for cards, 10 pixels for controls |
+| R-15 buttons | Pass | They name their action, for example "Set up my program" and "Download backup" |
+| R-16 sales words | Pass | None |
+| R-20 identity | Pass | A moon lying on its back, as it does in the equatorial sky, filled with the user's own data |
+| R-21 dark theme | Pass | Night is the default because it is the identity of the product and people reflect before they sleep. Day and Match device are available |
+| R-29 colors | Pass | Night blue, silver, one blue accent, and red for deleting and errors |
+| R-30 imitation | Pass | It does not copy another product |
+| R-31 reasons | Pass | Written in the Design section of ARCHITECTURE.md |
