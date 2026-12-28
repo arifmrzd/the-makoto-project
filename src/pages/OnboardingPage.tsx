@@ -29,7 +29,10 @@ export function OnboardingPage() {
     <main className="mx-auto grid min-h-dvh max-w-5xl content-center items-center gap-x-16 gap-y-8 px-5 py-10 md:grid-cols-[minmax(0,18rem)_1fr]">
       <div className="flex flex-col items-start gap-6 md:items-center">
         <MoonDial value={MOON_BY_STEP[step] ?? 0} className="size-28 md:size-64" />
-        <p className="text-sm text-muted">Langkah {step + 1} dari 3</p>
+        <p className="text-sm text-muted md:text-center">
+          <span className="block font-display font-semibold text-ink">THE MAKOTO PROJECT</span>
+          Langkah {step + 1} dari 3
+        </p>
       </div>
       {step === 0 && <Purpose onNext={() => setStep(1)} />}
       {step === 1 && <Program onNext={() => setStep(2)} onBack={() => setStep(0)} />}
@@ -45,16 +48,10 @@ function Purpose({ onNext }: { onNext: () => void }) {
         <Motto text={CORE_MOTTO} />
       </h1>
       <p className="max-w-prose text-lg text-silver">
-        THE MAKOTO PROJECT menemanimu selama 12 minggu untuk mengenali emosi, berbicara dengan tenang, memutuskan
-        sendiri, dan merawat hubungan yang penting.
+        12 minggu belajar <span className="inline-block">tenang tanpa memendam,</span>{' '}
+        <span className="inline-block">mandiri tanpa menjauh.</span>
       </p>
-      <p className="max-w-prose text-silver">
-        Tenang di sini berarti kamu paham apa yang kamu rasakan dan memilih responsnya. Kamu tidak diminta menekan
-        emosi, menjauhi orang lain, atau meniru tokoh fiksi.
-      </p>
-      <p className="max-w-prose text-silver">
-        Semua catatan tersimpan di perangkat ini. Tidak ada akun, dan tidak ada yang dikirim ke internet.
-      </p>
+      <p className="text-sm text-muted">Catatanmu tetap di perangkat ini.</p>
       <Button variant="primary" onClick={onNext}>
         Lihat programnya
       </Button>
