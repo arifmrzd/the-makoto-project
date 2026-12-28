@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>THE MAKOTO PROJECT</title>
+    <meta name="description" content="Program pengembangan diri 12 minggu: emosi, kebiasaan, jurnal, dan refleksi. Berjalan offline, data tersimpan di perangkatmu." />
+    <meta name="theme-color" content="#0b1020" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
+    <script>
+      // Runs before first paint. The setting itself lives in IndexedDB, which is asynchronous.
+      try {
+        const theme = localStorage.getItem('makoto-theme')
+        if (theme === 'light' || (theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) {
+          document.documentElement.dataset.theme = 'light'
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root">
+      <!-- React replaces this. It only shows when the main script did not arrive. -->
+      <main hidden class="mx-auto flex min-h-dvh max-w-xl flex-col items-start justify-center gap-4 p-6">
+        <h1 class="text-3xl">Aplikasi belum bisa dibuka</h1>
+        <p class="text-silver">
+          Berkas utamanya tidak termuat. Data kamu tidak dihapus. Internet hanya perlu saat aplikasi pertama kali dibuka.
+          Kalau ini yang pertama, periksa koneksimu dulu, lalu muat ulang.
+        </p>
+        <button
+          type="button"
+          onclick="location.reload()"
+          class="inline-flex min-h-11 items-center justify-center rounded-control bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors not-disabled:hover:bg-accent/85 not-disabled:active:bg-accent/70"
+        >
+          Muat ulang
+        </button>
+      </main>
+    </div>
+    <script>
+      addEventListener(
+        'error',
+        ({ target }) => {
+          if (target.tagName !== 'SCRIPT') return
+          const message = document.querySelector('main')
+          if (location.protocol === 'file:') {
+            // Browsers do not run modules from a plain file, with or without a connection.
+            message.querySelector('p').textContent =
+              'Aplikasi ini tidak bisa dibuka dengan klik dua kali, dan itu bukan soal internet. Jalankan npm run preview di folder proyek, lalu buka http://localhost:4173. Langkah lengkapnya ada di README.md.'
+            message.querySelector('button').remove()
+          } else if (!sessionStorage.getItem('makoto-retried')) {
+            // Chrome now and then cuts off a script while the service worker is sending it. One retry fixes that.
+            sessionStorage.setItem('makoto-retried', 'yes')
+            location.reload()
+            return
+          }
+          message.hidden = false
+        },
+        true,
+      )
+    </script>
+    <noscript>THE MAKOTO PROJECT membutuhkan JavaScript untuk berjalan.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

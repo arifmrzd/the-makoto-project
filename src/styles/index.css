@@ -1,0 +1,174 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --radius-control: 10px;
+  --radius-card: 16px;
+  /* Drop the stock palette so only the tokens below can be used. */
+  --color-*: initial;
+  --animate-late-in: late-in 200ms 300ms both;
+
+  @keyframes late-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-sunken: var(--sunken);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-silver: var(--silver);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-moon-lit: var(--moon-lit);
+  --color-moon-dark: var(--moon-dark);
+  --color-moon-past: var(--moon-past);
+  --color-scrim: rgb(5 8 18 / 0.7);
+}
+
+:root {
+  color-scheme: dark;
+  --canvas: #0b1020;
+  --sunken: #121b30;
+  --surface: #18243a;
+  --raised: #213049;
+  --line: #2c3b56;
+  --line-strong: #6b7c99;
+  --ink: #f2f4f8;
+  --silver: #b9c5d6;
+  --muted: #929fb3;
+  --accent: #8ba9d6;
+  --on-accent: #0b1020;
+  --danger: #f0a09a;
+  --moon-lit: #dce4ef;
+  --moon-dark: #26344e;
+  --moon-past: #6b7c99;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --canvas: #e9edf4;
+  --sunken: #dee5ef;
+  --surface: #f8fafd;
+  --raised: #eaeff7;
+  --line: #cbd4e1;
+  --line-strong: #6f7f98;
+  --ink: #121b30;
+  --silver: #46566f;
+  --muted: #52607a;
+  --accent: #35588c;
+  --on-accent: #f8fafd;
+  --danger: #a8322b;
+  --moon-lit: #35588c;
+  --moon-dark: #ccd6e4;
+  --moon-past: #7090bd;
+}
+
+@layer base {
+  html {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button,
+  summary,
+  select,
+  label:has(input:is([type='checkbox'], [type='radio'], [type='file'])),
+  input:is([type='checkbox'], [type='radio'], [type='range'], [type='file']) {
+    cursor: pointer;
+  }
+
+  :disabled,
+  label:has(:disabled) {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility numeric {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+@utility control {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--sunken);
+  color: var(--ink);
+
+  &::placeholder {
+    color: var(--muted);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+
+  &:focus-visible {
+    border-color: var(--accent);
+    outline-offset: 0;
+  }
+}
