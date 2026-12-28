@@ -13,6 +13,7 @@ import {
   progressByDay,
   requiredHabits,
 } from '@/utils/habitStats'
+import { t } from '@/utils/language'
 import { percentOf } from '@/utils/percent'
 import { describeProgram } from '@/utils/program'
 
@@ -41,13 +42,16 @@ export function HomeHero({ habits, logs, phases }: HomeHeroProps) {
         <div className="min-w-0">
           <p className="numeric text-5xl font-medium sm:text-6xl">{percentOf(progress.completed, progress.total)}%</p>
           <p className="mt-2 text-silver">
-            {progress.completed} dari {progress.total} kebiasaan selesai
+            {t(
+              `${progress.completed} dari ${progress.total} kebiasaan selesai`,
+              `${progress.completed} of ${progress.total} habits done`,
+            )}
           </p>
           <p className="mt-1 text-sm text-muted">{describeGoal(progress, settings.successThreshold)}</p>
         </div>
       </div>
 
-      <ol aria-label="Kebiasaan minggu ini" className="-mx-2.5 mt-8 flex max-w-lg justify-between">
+      <ol aria-label={t('Kebiasaan minggu ini', 'Habits this week')} className="-mx-2.5 mt-8 flex max-w-lg justify-between">
         {progressByDay(habits, logs, monday, addDays(monday, 6)).map((day) => (
           <WeekDay key={day.date} day={day} today={today} />
         ))}
@@ -59,7 +63,11 @@ export function HomeHero({ habits, logs, phases }: HomeHeroProps) {
 function WeekDay({ day, today }: { day: DayProgress; today: string }) {
   const isToday = day.date === today
   const status =
-    day.date > today ? 'belum tiba' : day.recorded ? `${day.completed} dari ${day.total} selesai` : 'tidak ada catatan'
+    day.date > today
+      ? t('belum tiba', 'still to come')
+      : day.recorded
+        ? t(`${day.completed} dari ${day.total} selesai`, `${day.completed} of ${day.total} done`)
+        : t('tidak ada catatan', 'no record')
   return (
     <li>
       <Link
@@ -78,8 +86,8 @@ function WeekDay({ day, today }: { day: DayProgress; today: string }) {
 
 function describeGoal(progress: DayProgress, threshold: number): string {
   const successful = isSuccessful(progress, threshold)
-  if (successful === null) return 'Belum ada kebiasaan aktif hari ini.'
-  if (successful) return 'Hari ini terhitung berhasil.'
+  if (successful === null) return t('Belum ada kebiasaan aktif hari ini.', 'No active habits today.')
+  if (successful) return t('Hari ini terhitung berhasil.', 'Today counts as a successful day.')
   const missing = requiredHabits(progress.total, threshold) - progress.completed
-  return `${missing} lagi supaya hari ini terhitung berhasil.`
+  return t(`${missing} lagi supaya hari ini terhitung berhasil.`, `${missing} more to make today a successful day.`)
 }

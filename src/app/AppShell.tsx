@@ -10,6 +10,7 @@ import { useToday } from '@/hooks/useClock'
 import { useReminder } from '@/hooks/useReminder'
 import { useTheme } from '@/hooks/useTheme'
 import type { AppSettings, UserProfile } from '@/types/entities'
+import { t } from '@/utils/language'
 
 /** Loads what every page needs and sends new users to onboarding. */
 export function AppShell() {
@@ -41,7 +42,7 @@ function Layout({ profile, settings }: { profile: UserProfile; settings: AppSett
         onClick={() => main.current?.focus()}
         className="fixed top-2 left-2 z-40 -translate-y-20 rounded-control bg-accent px-4 py-3 text-sm font-medium text-on-accent focus:translate-y-0"
       >
-        Lewati ke isi halaman
+        {t('Lewati ke isi halaman', 'Skip to content')}
       </button>
       <div className="flex min-h-dvh">
         <Sidebar />

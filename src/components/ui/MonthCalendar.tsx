@@ -3,11 +3,12 @@ import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
 import type { DateKey } from '@/types/entities'
 import { addDays, addMonths, formatDate, monthGrid, weekStart } from '@/utils/date'
+import { t } from '@/utils/language'
 import { IconButton } from './Button'
 
 /** A day is a link when it has `to`, a toggle when it has `onSelect`, and plain text otherwise. */
 export interface CalendarDay {
-  /** Read out after the date, for example "5 dari 7 selesai". */
+  /** Read out after the date, for example "5 of 7 done". */
   status: string
   marker: ReactNode
   to?: string
@@ -28,13 +29,13 @@ export function MonthCalendar({ today, describe }: MonthCalendarProps) {
     // Reaches into the card padding, which keeps each day 44px wide on a 360px phone.
     <div className="-mx-2.5">
       <div className="mb-3 flex items-center justify-between">
-        <IconButton label="Bulan sebelumnya" onClick={() => setMonth(addMonths(month, -1))}>
+        <IconButton label={t('Bulan sebelumnya', 'Previous month')} onClick={() => setMonth(addMonths(month, -1))}>
           <ChevronLeft size={20} aria-hidden="true" />
         </IconButton>
         <p aria-live="polite" className="font-medium">
           {formatDate(`${month}-01`, 'month')}
         </p>
-        <IconButton label="Bulan berikutnya" onClick={() => setMonth(addMonths(month, 1))}>
+        <IconButton label={t('Bulan berikutnya', 'Next month')} onClick={() => setMonth(addMonths(month, 1))}>
           <ChevronRight size={20} aria-hidden="true" />
         </IconButton>
       </div>
@@ -61,7 +62,7 @@ function DayCell({
   onSelect,
   selected,
 }: CalendarDay & { date: DateKey; isToday: boolean }) {
-  const label = `${formatDate(date, 'long')}${isToday ? ', hari ini' : ''}: ${status}`
+  const label = `${formatDate(date, 'long')}${isToday ? t(', hari ini', ', today') : ''}: ${status}`
   const className = `flex min-h-13 flex-col items-center justify-center gap-1 rounded-control ${isToday ? 'bg-raised' : ''} ${
     selected ? 'outline-2 -outline-offset-2 outline-accent' : ''
   }`

@@ -22,6 +22,16 @@ export const DIMENSIONS = [
   'Kendali emosi', 'Komunikasi', 'Kemandirian', 'Disiplin', 'Kepercayaan diri', 'Empati', 'Pertumbuhan diri',
 ]
 
+export async function assess(page: Page, score: number, empathy: number) {
+  await openPage(page, '/analytics/assessment')
+  for (const name of DIMENSIONS) {
+    const value = name === 'Empati' ? empathy : score
+    await page.getByRole('group', { name }).getByRole('radio', { name: new RegExp(`^${value},`) }).check()
+  }
+  await page.getByRole('button', { name: 'Simpan asesmen' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Analitik')
+}
+
 /** The checklist card on the dashboard. */
 export const todayList = (page: Page) => page.getByRole('region', { name: 'Kebiasaan hari ini' })
 

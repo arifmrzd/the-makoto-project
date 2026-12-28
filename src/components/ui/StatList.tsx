@@ -1,3 +1,5 @@
+import { t } from '@/utils/language'
+
 interface Stat {
   label: string
   /** `null` means there is no data, which is shown as text instead of a number. */
@@ -9,7 +11,7 @@ interface Stat {
 export function StatList({ items, className = '' }: { items: Stat[]; className?: string }) {
   return (
     <dl className={`flex flex-wrap gap-x-10 gap-y-5 ${className}`}>
-      {items.map(({ label, value, unit, empty = 'Belum ada data' }) => (
+      {items.map(({ label, value, unit, empty = t('Belum ada data', 'No data yet') }) => (
         <div key={label}>
           <dt className="text-sm text-muted">{label}</dt>
           <dd className="mt-1">

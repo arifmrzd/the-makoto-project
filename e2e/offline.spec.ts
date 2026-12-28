@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { preview } from 'vite'
-import { navigateTo, onboard, openPage, todayList } from './helpers'
+import { assess, navigateTo, onboard, openPage, todayList } from './helpers'
 
 test('is installable, and keeps working without a connection', async ({ page, context }) => {
   await onboard(page)
@@ -83,26 +83,41 @@ test('is ready for offline use during the very first visit', async ({ page, cont
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Analitik')
 })
 
-const PAGES = {
-  '/': 'Selamat malam, Arif',
-  '/journey': 'Perjalanan',
-  '/journey/week/4': 'Bicara tenang, dengar sampai selesai',
-  '/habits': 'Kebiasaan',
-  '/habits/day/2027-01-05': 'Selasa, 5 Januari 2027',
-  '/journal': 'Jurnal',
-  '/journal/new': 'Jurnal bebas',
-  '/analytics': 'Analitik',
-  '/analytics/assessment': 'Asesmen mingguan',
-  '/profile': 'Profil',
-  '/profile/code': 'Personal Code',
-  '/profile/pause': 'P.A.U.S.E',
-  '/profile/settings': 'Pengaturan',
-  '/profile/data': 'Data dan cadangan',
-  '/tidak-ada': 'Halaman tidak ditemukan',
-}
+/** Address, Indonesian heading, English heading. */
+const PAGES = [
+  ['/', 'Selamat malam, Arif', 'Good evening, Arif'],
+  ['/journey', 'Perjalanan', 'Journey'],
+  ['/journey/week/4', 'Bicara tenang, dengar sampai selesai', 'Speak calmly, listen to the end'],
+  ['/habits', 'Kebiasaan', 'Habits'],
+  // Whether English puts a comma after the weekday depends on the Chrome version.
+  ['/habits/day/2027-01-05', 'Selasa, 5 Januari 2027', /^Tuesday,? 5 January 2027$/],
+  ['/journal', 'Jurnal', 'Journal'],
+  ['/journal/new', 'Jurnal bebas', 'Free entry'],
+  ['/analytics', 'Analitik', 'Analytics'],
+  ['/analytics/assessment', 'Asesmen mingguan', 'Weekly assessment'],
+  ['/profile', 'Profil', 'Profile'],
+  ['/profile/code', 'Personal Code', 'Personal Code'],
+  ['/profile/pause', 'P.A.U.S.E', 'P.A.U.S.E'],
+  ['/profile/settings', 'Pengaturan', 'Settings'],
+  ['/profile/data', 'Data dan cadangan', 'Data and backup'],
+  ['/tidak-ada', 'Halaman tidak ditemukan', 'Page not found'],
+] as const
 
-for (const theme of ['Malam', 'Siang']) {
-  test(`every page fits the screen and asks no other server for anything (${theme})`, async ({ page, isMobile, baseURL }) => {
+/** Everyday words that hardly any Indonesian sentence goes without, and that English does not have. */
+const INDONESIAN =
+  /\b(yang|dan|dari|ke|ini|itu|untuk|dengan|tidak|belum|sudah|atau|kamu|aku|hari|minggu|semua|saat|bisa|lalu|satu|jurnal|kebiasaan)\b/i
+
+/** What people read on the page, and what a screen reader adds to it. */
+const pageTexts = (page: Page) =>
+  page.evaluate(() => {
+    const labels = [...document.querySelectorAll('[aria-label], [placeholder], [title]')].flatMap((element) =>
+      ['aria-label', 'placeholder', 'title'].map((name) => element.getAttribute(name)),
+    )
+    return [document.title, document.body.innerText, ...labels].join('\n')
+  })
+
+for (const choice of ['Malam', 'Siang', 'English']) {
+  test(`every page fits the screen and asks no other server for anything (${choice})`, async ({ page, isMobile, baseURL }) => {
     const elsewhere: string[] = []
     page.on('request', (request) => {
       if (!/^(blob|data):/.test(request.url()) && !request.url().startsWith(baseURL!)) elsewhere.push(request.url())
@@ -113,16 +128,30 @@ for (const theme of ['Malam', 'Siang']) {
     })
     page.on('pageerror', (error) => problems.push(error.message))
 
-    await onboard(page)
+    await onboard(page, { now: '2027-03-17T20:00:00+07:00' })
+    await assess(page, 3, 4)
+    await assess(page, 4, 2)
     await openPage(page, '/profile/settings')
-    await page.getByRole('radio', { name: theme }).check()
+    await page.getByRole('radio', { name: choice }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(choice === 'English' ? 'Settings' : 'Pengaturan')
     for (const width of isMobile ? [320, 360, 430] : [768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 800 })
-      for (const [path, heading] of Object.entries(PAGES)) {
+      for (const [path, indonesian, english] of PAGES) {
         await openPage(page, path)
-        await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
-        const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-        expect(extra, `${path} at ${width}px`).toBe(0)
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(choice === 'English' ? english : indonesian)
+        if (choice === 'English') expect(await pageTexts(page), path).not.toMatch(INDONESIAN)
+        // A table can stick out of its card, and a choice can be cut off, while the page itself is wide enough.
+        const extra = await page.evaluate(() => [
+          ...[document.documentElement, ...document.querySelectorAll('main :has(> table)')].map((box) => box.scrollWidth - box.clientWidth),
+          ...[...document.querySelectorAll('select')].map((select) => {
+            const room = select.offsetWidth
+            select.style.width = 'max-content'
+            const needed = select.offsetWidth
+            select.style.width = ''
+            return Math.max(0, needed - room)
+          }),
+        ])
+        expect(Math.max(...extra), `${path} at ${width}px`).toBe(0)
       }
     }
     expect(elsewhere).toEqual([])

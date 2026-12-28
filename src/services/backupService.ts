@@ -16,6 +16,7 @@ import {
 import { timestamp, toDateKey } from '@/utils/date'
 import { downloadText } from '@/utils/download'
 import { AppError } from '@/utils/errors'
+import { t } from '@/utils/language'
 import { updateSettings } from './settingsService'
 
 const APP_ID = 'the-makoto-project'
@@ -46,16 +47,16 @@ type TableName = keyof Backup['data']
 
 const TABLE_NAMES = Object.keys(dataSchema.shape) as TableName[]
 const TABLE_LABELS: Record<TableName, string> = {
-  userProfile: 'profil',
-  phases: 'fase',
-  weeks: 'minggu',
-  tasks: 'tugas',
-  habits: 'kebiasaan',
-  habitLogs: 'catatan kebiasaan',
-  journals: 'jurnal',
-  assessments: 'asesmen',
-  dailyNotes: 'catatan harian',
-  appSettings: 'pengaturan',
+  userProfile: t('profil', 'profile'),
+  phases: t('fase', 'phases'),
+  weeks: t('minggu', 'weeks'),
+  tasks: t('tugas', 'tasks'),
+  habits: t('kebiasaan', 'habits'),
+  habitLogs: t('catatan kebiasaan', 'habit records'),
+  journals: t('jurnal', 'journal'),
+  assessments: t('asesmen', 'assessments'),
+  dailyNotes: t('catatan harian', 'daily notes'),
+  appSettings: t('pengaturan', 'settings'),
 }
 
 export async function createBackup(): Promise<Backup> {
@@ -69,7 +70,7 @@ export async function createBackup(): Promise<Backup> {
 /** Hands the browser a file with all data. Whether the user kept that file cannot be known. */
 export async function downloadBackup() {
   const backup = await createBackup()
-  const filename = `makoto-cadangan-${toDateKey(new Date())}.json`
+  const filename = `makoto-${t('cadangan', 'backup')}-${toDateKey(new Date())}.json`
   downloadText(filename, JSON.stringify(backup, null, 2), 'application/json')
   await updateSettings({ lastBackupAt: backup.exportedAt })
 }
@@ -91,18 +92,34 @@ export async function eraseAllData() {
 }
 
 export async function readBackup(file: Blob): Promise<Backup> {
-  if (file.size > MAX_FILE_BYTES) throw new AppError('Berkas ini terlalu besar untuk sebuah cadangan.')
+  if (file.size > MAX_FILE_BYTES) {
+    throw new AppError(t('Berkas ini terlalu besar untuk sebuah cadangan.', 'This file is too large to be a backup.'))
+  }
   const text = await file.text().catch(() => {
-    throw new AppError('Berkas ini tidak bisa dibaca. Mungkin sudah dipindah atau dihapus.')
+    throw new AppError(
+      t(
+        'Berkas ini tidak bisa dibaca. Mungkin sudah dipindah atau dihapus.',
+        'This file cannot be read. It may have been moved or deleted.',
+      ),
+    )
   })
   return parseBackup(text)
 }
 
 export function parseBackup(text: string): Backup {
   const file = parseJson(text)
-  if (file?.app !== APP_ID) throw new AppError('Berkas ini bukan cadangan THE MAKOTO PROJECT.')
+  if (file?.app !== APP_ID) {
+    throw new AppError(
+      t('Berkas ini bukan cadangan THE MAKOTO PROJECT.', 'This file is not a THE MAKOTO PROJECT backup.'),
+    )
+  }
   if (Number(file.schemaVersion) > SCHEMA_VERSION) {
-    throw new AppError('Cadangan ini dibuat oleh versi aplikasi yang lebih baru. Perbarui aplikasi, lalu coba lagi.')
+    throw new AppError(
+      t(
+        'Cadangan ini dibuat oleh versi aplikasi yang lebih baru. Perbarui aplikasi, lalu coba lagi.',
+        'This backup was made by a newer version of the app. Update the app, then try again.',
+      ),
+    )
   }
   const result = backupSchema.safeParse(file)
   if (!result.success) {
@@ -117,14 +134,24 @@ function parseJson(text: string): Record<string, unknown> | null {
   try {
     return JSON.parse(text) as Record<string, unknown> | null
   } catch {
-    throw new AppError('Berkas ini bukan JSON yang sah, jadi tidak bisa dibaca.')
+    throw new AppError(
+      t(
+        'Berkas ini bukan JSON yang sah, jadi tidak bisa dibaca.',
+        'This file is not valid JSON, so it cannot be read.',
+      ),
+    )
   }
 }
 
 function damaged(table?: TableName, row?: PropertyKey) {
-  const part = table ? TABLE_LABELS[table] : 'keterangan berkas'
-  const position = typeof row === 'number' ? `, baris ${row + 1}` : ''
-  return new AppError(`Cadangan ini rusak di bagian ${part}${position}. Data di perangkat ini tidak berubah.`)
+  const part = table ? TABLE_LABELS[table] : t('keterangan berkas', 'file details')
+  const position = typeof row === 'number' ? `, ${t('baris', 'row')} ${row + 1}` : ''
+  return new AppError(
+    t(
+      `Cadangan ini rusak di bagian ${part}${position}. Data di perangkat ini tidak berubah.`,
+      `This backup is damaged in this part: ${part}${position}. The data on this device has not changed.`,
+    ),
+  )
 }
 
 function checkConsistency(data: Backup['data']) {

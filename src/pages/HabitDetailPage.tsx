@@ -15,6 +15,7 @@ import { archiveHabit, restoreHabit, updateHabit } from '@/services/habitService
 import { attempt } from '@/stores/uiStore'
 import { formatDate } from '@/utils/date'
 import { habitStreaks, isActiveOn, isArchived } from '@/utils/habitStats'
+import { noun, t } from '@/utils/language'
 import { NotFoundPage } from './NotFoundPage'
 
 export function HabitDetailPage() {
@@ -31,13 +32,20 @@ export function HabitDetailPage() {
   const recorded = new Map(logs.map(({ date, completed }) => [date, completed]))
   const archived = isArchived(habit)
   const { current, longest } = habitStreaks(habit, logs, today)
+  const timesDone = logs.filter(({ completed }) => completed).length
   const close = () => setDialog(null)
 
   const describe = (date: string) => {
     const completed = recorded.get(date)
-    if (!isActiveOn(habit, date) || date > today) return { status: 'tidak aktif', marker: <span className="size-4.5" /> }
+    if (!isActiveOn(habit, date) || date > today) {
+      return { status: t('tidak aktif', 'not active'), marker: <span className="size-4.5" /> }
+    }
     return {
-      status: completed ? 'selesai' : completed === false ? 'tidak selesai' : 'tidak ada catatan',
+      status: completed
+        ? t('selesai', 'done')
+        : completed === false
+          ? t('tidak selesai', 'not done')
+          : t('tidak ada catatan', 'no record'),
       marker: <MoonPhase value={completed === undefined ? null : Number(completed)} size={18} />,
       to: `/habits/day/${date}`,
     }
@@ -48,16 +56,20 @@ export function HabitDetailPage() {
       <PageHeader
         title={habit.name}
         description={habit.description}
-        back={{ to: '/habits', label: 'Kebiasaan' }}
+        back={{ to: '/habits', label: t('Kebiasaan', 'Habits') }}
         actions={
           <>
-            <Button onClick={() => setDialog('edit')}>Ubah</Button>
+            <Button onClick={() => setDialog('edit')}>{t('Ubah', 'Edit')}</Button>
             {archived ? (
-              <Button onClick={() => void attempt(restoreHabit(habit.id, today), 'Kebiasaan aktif lagi.')}>
-                Aktifkan lagi
+              <Button
+                onClick={() =>
+                  void attempt(restoreHabit(habit.id, today), t('Kebiasaan aktif lagi.', 'Habit is active again.'))
+                }
+              >
+                {t('Aktifkan lagi', 'Reactivate')}
               </Button>
             ) : (
-              <Button onClick={() => setDialog('archive')}>Arsipkan</Button>
+              <Button onClick={() => setDialog('archive')}>{t('Arsipkan', 'Archive')}</Button>
             )}
           </>
         }
@@ -65,38 +77,54 @@ export function HabitDetailPage() {
       <StatList
         className="mb-8"
         items={[
-          { label: 'Runtunan saat ini', value: current, unit: 'hari' },
-          { label: 'Runtunan terpanjang', value: longest, unit: 'hari' },
-          { label: 'Total selesai', value: logs.filter(({ completed }) => completed).length, unit: 'kali' },
+          {
+            label: t('Runtunan saat ini', 'Current streak'),
+            value: current,
+            unit: noun(current, 'hari', 'day', 'days'),
+          },
+          {
+            label: t('Runtunan terpanjang', 'Longest streak'),
+            value: longest,
+            unit: noun(longest, 'hari', 'day', 'days'),
+          },
+          {
+            label: t('Total selesai', 'Total done'),
+            value: timesDone,
+            unit: noun(timesDone, 'kali', 'time', 'times'),
+          },
         ]}
       />
-      <Card title="Riwayat" className="max-w-xl">
+      <Card title={t('Riwayat', 'History')} className="max-w-xl">
         <MonthCalendar today={today} describe={describe} />
         <p className="mt-4 text-sm text-muted">
-          {archived ? 'Diarsipkan. Riwayat tetap tersimpan.' : `Aktif sejak ${formatDate(habit.activePeriods.at(-1)!.from, 'long')}.`}
+          {archived
+            ? t('Diarsipkan. Riwayat tetap tersimpan.', 'Archived. The history is kept.')
+            : `${t('Aktif sejak', 'Active since')} ${formatDate(habit.activePeriods.at(-1)!.from, 'long')}.`}
         </p>
       </Card>
 
       <HabitFormDialog
         open={dialog === 'edit'}
         onClose={close}
-        title="Ubah kebiasaan"
-        submitLabel="Simpan perubahan"
+        title={t('Ubah kebiasaan', 'Edit habit')}
+        submitLabel={t('Simpan perubahan', 'Save changes')}
         initial={habit}
-        onSubmit={(input) => attempt(updateHabit(habit.id, input), 'Perubahan disimpan.')}
+        onSubmit={(input) => attempt(updateHabit(habit.id, input), t('Perubahan disimpan.', 'Changes saved.'))}
       />
       <ConfirmDialog
         open={dialog === 'archive'}
         onClose={close}
-        title="Arsipkan kebiasaan ini?"
-        confirmLabel="Arsipkan"
+        title={t('Arsipkan kebiasaan ini?', 'Archive this habit?')}
+        confirmLabel={t('Arsipkan', 'Archive')}
         onConfirm={() => {
           close()
-          void attempt(archiveHabit(habit.id, today), 'Kebiasaan diarsipkan.')
+          void attempt(archiveHabit(habit.id, today), t('Kebiasaan diarsipkan.', 'Habit archived.'))
         }}
       >
-        Kebiasaan ini berhenti muncul di checklist. Riwayat dan runtunan yang sudah ada tidak berubah, dan kamu bisa
-        mengaktifkannya lagi kapan saja.
+        {t(
+          'Kebiasaan ini berhenti muncul di checklist. Riwayat dan runtunan yang sudah ada tidak berubah, dan kamu bisa mengaktifkannya lagi kapan saja.',
+          'This habit stops appearing in the checklist. Its history and streaks so far do not change, and you can reactivate it at any time.',
+        )}
       </ConfirmDialog>
     </>
   )

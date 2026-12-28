@@ -14,10 +14,11 @@ import { type JournalDraft, saveJournal, saveOrDiscard } from '@/services/journa
 import { type DateKey, JOURNAL_TEMPLATES, journalSchema, MOODS } from '@/types/entities'
 import { isDateKey, timestamp } from '@/utils/date'
 import { isBlank, parseTags } from '@/utils/journal'
+import { t } from '@/utils/language'
 import { NotFoundPage } from './NotFoundPage'
 
 const MOOD_OPTIONS = [
-  { value: null, label: 'Tidak diisi' },
+  { value: null, label: t('Tidak diisi', 'Not set') },
   ...MOODS.map((mood) => ({ value: mood, label: MOOD_LABELS[mood] })),
 ]
 
@@ -64,10 +65,10 @@ function Editor({ id, exists, initial }: { id: string; exists: boolean; initial:
 
   return (
     <>
-      <PageHeader title={TEMPLATE_LABELS[draft.template]} back={{ to: '/journal', label: 'Jurnal' }} />
+      <PageHeader title={TEMPLATE_LABELS[draft.template]} back={{ to: '/journal', label: t('Jurnal', 'Journal') }} />
       <div className="flex max-w-prose flex-col gap-7">
         <div className="grid gap-5 sm:grid-cols-[1fr_12rem]">
-          <Field label="Judul (opsional)">
+          <Field label={t('Judul (opsional)', 'Title (optional)')}>
             {(control) => (
               <input
                 {...control}
@@ -78,7 +79,14 @@ function Editor({ id, exists, initial }: { id: string; exists: boolean; initial:
               />
             )}
           </Field>
-          <Field label="Tanggal" error={validDate(dateText) ? undefined : 'Pakai hari ini atau hari yang sudah lewat.'}>
+          <Field
+            label={t('Tanggal', 'Date')}
+            error={
+              validDate(dateText)
+                ? undefined
+                : t('Pakai hari ini atau hari yang sudah lewat.', 'Use today or a day in the past.')
+            }
+          >
             {(control) => (
               <input
                 {...control}
@@ -97,7 +105,7 @@ function Editor({ id, exists, initial }: { id: string; exists: boolean; initial:
         </div>
 
         {draft.template === 'free' ? (
-          <Field label="Isi">
+          <Field label={t('Isi', 'Text')}>
             {(control) => (
               <textarea
                 {...control}
@@ -123,13 +131,19 @@ function Editor({ id, exists, initial }: { id: string; exists: boolean; initial:
         )}
 
         <ChoiceGroup
-          legend="Suasana hati"
+          legend={t('Suasana hati', 'Mood')}
           name="mood"
           options={MOOD_OPTIONS}
           value={draft.mood}
           onChange={(mood) => update({ mood })}
         />
-        <Field label="Tag (opsional)" hint="Pisahkan dengan koma, misalnya: kerja, keluarga.">
+        <Field
+          label={t('Tag (opsional)', 'Tags (optional)')}
+          hint={t(
+            'Pisahkan dengan koma, misalnya: kerja, keluarga.',
+            'Separate them with commas, for example: work, family.',
+          )}
+        >
           {(control) => (
             <input
               {...control}
@@ -147,7 +161,7 @@ function Editor({ id, exists, initial }: { id: string; exists: boolean; initial:
       <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] mt-6 flex max-w-prose items-center justify-between gap-4 bg-canvas py-3 md:bottom-0">
         <SaveStatus status={status} />
         <Button variant="primary" onClick={() => void finish()}>
-          Selesai
+          {t('Selesai', 'Done')}
         </Button>
       </div>
     </>

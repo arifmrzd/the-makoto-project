@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import { Toaster } from '@/components/layout/Toaster'
+import { t } from '@/utils/language'
 import { Button } from './Button'
 
 interface DialogProps {
@@ -52,7 +53,7 @@ export function ConfirmDialog({ confirmLabel, danger, onConfirm, children, ...di
     <Dialog {...dialog}>
       <div className="text-silver">{children}</div>
       <div className="mt-6 flex flex-wrap justify-end gap-3">
-        <Button onClick={dialog.onClose}>Batal</Button>
+        <Button onClick={dialog.onClose}>{t('Batal', 'Cancel')}</Button>
         <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm}>
           {confirmLabel}
         </Button>

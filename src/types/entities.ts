@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { isDateKey } from '@/utils/date'
+import { t } from '@/utils/language'
 
 export const DIMENSIONS = [
   'emotionalControl',
@@ -22,17 +23,25 @@ export type JournalTemplate = (typeof JOURNAL_TEMPLATES)[number]
 export type Theme = (typeof THEMES)[number]
 
 const id = z.uuid()
-const dateKey = z.string().refine(isDateKey, 'Tanggal tidak valid')
+const dateKey = z.string().refine(isDateKey, t('Tanggal tidak valid', 'This date is not valid'))
 const timestamp = z.iso.datetime()
 const stamps = { createdAt: timestamp, updatedAt: timestamp }
 
 export const userProfileSchema = z.object({
   id,
-  displayName: z.string().trim().min(1, 'Nama wajib diisi').max(40, 'Nama maksimal 40 karakter'),
-  motto: z.string().trim().min(1, 'Moto wajib diisi').max(160, 'Moto maksimal 160 karakter'),
+  displayName: z
+    .string()
+    .trim()
+    .min(1, t('Nama wajib diisi', 'Enter a name'))
+    .max(40, t('Nama maksimal 40 karakter', 'The name can have at most 40 characters')),
+  motto: z
+    .string()
+    .trim()
+    .min(1, t('Moto wajib diisi', 'Enter a motto'))
+    .max(160, t('Moto maksimal 160 karakter', 'The motto can have at most 160 characters')),
   startDate: dateKey.refine(
     (date) => date >= '2020-01-01' && date <= '2100-12-31',
-    'Tanggal mulai harus antara tahun 2020 dan 2100',
+    t('Tanggal mulai harus antara tahun 2020 dan 2100', 'The start date must be between 2020 and 2100'),
   ),
   ...stamps,
 })
@@ -78,9 +87,12 @@ export const habitSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, 'Nama kebiasaan wajib diisi')
-    .max(80, 'Nama kebiasaan maksimal 80 karakter'),
-  description: z.string().trim().max(200, 'Keterangan maksimal 200 karakter'),
+    .min(1, t('Nama kebiasaan wajib diisi', 'Enter a name for the habit'))
+    .max(80, t('Nama kebiasaan maksimal 80 karakter', 'The habit name can have at most 80 characters')),
+  description: z
+    .string()
+    .trim()
+    .max(200, t('Keterangan maksimal 200 karakter', 'The description can have at most 200 characters')),
   order: z.int().min(0),
   /** Inclusive ranges, oldest first. `to: null` means still active. */
   activePeriods: z.array(z.object({ from: dateKey, to: dateKey.nullable() })),
@@ -143,7 +155,7 @@ export const appSettingsSchema = z.object({
   /** Percent of active habits that makes a day successful. */
   successThreshold: z.int().min(10).max(100),
   reminderEnabled: z.boolean(),
-  reminderTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Jam tidak valid'),
+  reminderTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, t('Jam tidak valid', 'This time is not valid')),
   onboardingCompletedAt: timestamp.nullable(),
   lastBackupAt: timestamp.nullable(),
   ...stamps,

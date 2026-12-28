@@ -1,11 +1,13 @@
 import { db, putSafely } from '@/db/database'
+import { localize } from '@/db/seed'
 import { type DateKey, taskSchema, type Week } from '@/types/entities'
 import { timestamp } from '@/utils/date'
 import { AppError } from '@/utils/errors'
+import { t } from '@/utils/language'
 
-export const listPhases = () => db.phases.orderBy('number').toArray()
-export const listWeeks = () => db.weeks.orderBy('number').toArray()
-export const listTasks = () => db.tasks.toArray()
+export const listPhases = async () => (await db.phases.orderBy('number').toArray()).map(localize)
+export const listWeeks = async () => (await db.weeks.orderBy('number').toArray()).map(localize)
+export const listTasks = async () => (await db.tasks.toArray()).map(localize)
 
 export async function getWeekDetail(number: number) {
   // Not a key lookup: the number comes from the address bar and may be NaN, which IndexedDB rejects.
@@ -15,7 +17,7 @@ export async function getWeekDetail(number: number) {
     db.phases.get(week.phaseId),
     db.tasks.where({ weekId: week.id }).sortBy('order'),
   ])
-  return { week, phase, tasks }
+  return { week, phase: phase && localize(phase), tasks: tasks.map(localize) }
 }
 
 export async function setTaskDone(taskId: string, date: DateKey, done: boolean) {
@@ -45,7 +47,7 @@ export async function saveWeekReflection(weekId: string, reflection: string, cur
   if (current) return putSafely(db.weeks, { ...current, ...change })
   await db.transaction('rw', db.weeks, async () => {
     const week = await db.weeks.get(weekId)
-    if (!week) throw new AppError('Minggu tidak ditemukan.')
+    if (!week) throw new AppError(t('Minggu tidak ditemukan.', 'This week was not found.'))
     await db.weeks.put({ ...week, ...change })
   })
 }

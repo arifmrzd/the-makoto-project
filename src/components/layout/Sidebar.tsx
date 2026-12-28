@@ -2,6 +2,7 @@ import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { NAV_ITEMS } from '@/app/nav'
 import { useUiStore } from '@/stores/uiStore'
+import { t } from '@/utils/language'
 import { ConnectionStatus } from './ConnectionStatus'
 import { Wordmark } from './Wordmark'
 
@@ -9,6 +10,7 @@ export function Sidebar() {
   const collapsed = useUiStore(({ sidebarCollapsed }) => sidebarCollapsed)
   const toggle = useUiStore(({ toggleSidebar }) => toggleSidebar)
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose
+  const toggleLabel = collapsed ? t('Buka menu', 'Expand menu') : t('Ciutkan menu', 'Collapse menu')
 
   return (
     <div
@@ -17,7 +19,7 @@ export function Sidebar() {
       <div className="px-2.5 py-4">
         <Wordmark compact={collapsed} />
       </div>
-      <nav aria-label="Navigasi utama" className="mt-4">
+      <nav aria-label={t('Navigasi utama', 'Main navigation')} className="mt-4">
         <ul className="flex flex-col gap-1">
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <li key={to}>
@@ -46,11 +48,11 @@ export function Sidebar() {
           type="button"
           onClick={toggle}
           aria-expanded={!collapsed}
-          title={collapsed ? 'Buka menu' : undefined}
+          title={collapsed ? toggleLabel : undefined}
           className="flex min-h-11 items-center gap-3 rounded-control px-3 text-sm text-silver transition-colors hover:bg-surface hover:text-ink active:bg-raised"
         >
           <ToggleIcon size={20} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
-          <span className={collapsed ? 'sr-only' : undefined}>{collapsed ? 'Buka menu' : 'Ciutkan menu'}</span>
+          <span className={collapsed ? 'sr-only' : undefined}>{toggleLabel}</span>
         </button>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { notify } from '@/stores/uiStore'
+import { t } from '@/utils/language'
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
@@ -56,7 +57,11 @@ export function useAutosave<T>(value: T, save: (value: T, closing: boolean) => P
       window.removeEventListener('beforeunload', onLeave)
       window.removeEventListener('pagehide', onLeave)
       void flush().then((saved) => {
-        if (!saved) notify('Perubahan terakhir gagal disimpan. Coba tulis lagi.', 'error')
+        if (saved) return
+        notify(
+          t('Perubahan terakhir gagal disimpan. Coba tulis lagi.', 'Your last change was not saved. Try writing it again.'),
+          'error',
+        )
       })
     }
   }, [flush])

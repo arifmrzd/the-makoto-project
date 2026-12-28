@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { toDateKey } from '@/utils/date'
+import { t } from '@/utils/language'
 
 function subscribe(onChange: () => void) {
   const timer = setInterval(onChange, 30_000)
@@ -16,10 +17,10 @@ export function useToday(): string {
 }
 
 export function greetingFor(hour: number): string {
-  if (hour >= 4 && hour < 11) return 'Selamat pagi'
-  if (hour >= 11 && hour < 15) return 'Selamat siang'
-  if (hour >= 15 && hour < 18) return 'Selamat sore'
-  return 'Selamat malam'
+  if (hour >= 4 && hour < 11) return t('Selamat pagi', 'Good morning')
+  if (hour >= 11 && hour < 15) return t('Selamat siang', hour < 12 ? 'Good morning' : 'Good afternoon')
+  if (hour >= 15 && hour < 18) return t('Selamat sore', 'Good afternoon')
+  return t('Selamat malam', 'Good evening')
 }
 
 export function useGreeting(): string {

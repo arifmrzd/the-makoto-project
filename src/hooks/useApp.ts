@@ -15,7 +15,7 @@ export const AppContext = createContext<AppData | null>(null)
 /** Profile, settings, and today's date. Only valid inside the app shell, which loads them. */
 export function useApp(): AppData {
   const data = use(AppContext)
-  if (!data) throw new Error('useApp dipakai di luar AppShell')
+  if (!data) throw new Error('useApp was used outside AppShell')
   return data
 }
 

@@ -6,6 +6,7 @@ export interface PhaseContent {
   topics: string[]
 }
 
+/** Stored as they are. `localize` in db/seed.ts shows the English ones. */
 export const PHASES: PhaseContent[] = [
   {
     number: 1,
@@ -57,6 +58,61 @@ export const PHASES: PhaseContent[] = [
       'integrasi kebiasaan',
       'mengambil inisiatif',
       'evaluasi pertumbuhan',
+    ],
+  },
+]
+
+export const PHASES_EN: PhaseContent[] = [
+  {
+    number: 1,
+    name: 'Foundation',
+    description:
+      'Before changing anything, you learn to look at yourself honestly: which emotions come up, what sets them off, and what calm feels like without a screen.',
+    topics: [
+      'emotional awareness',
+      'self-observation',
+      'understanding personal reactions',
+      'comfortable solitude',
+      'reducing unnecessary distractions',
+    ],
+  },
+  {
+    number: 2,
+    name: 'Composure',
+    description:
+      'Calm is tested when other people are around. This phase trains how you speak, listen, take criticism, disagree, and keep your boundaries.',
+    topics: [
+      'calm communication',
+      'active listening',
+      'handling criticism',
+      'respectful disagreement',
+      'personal boundaries',
+    ],
+  },
+  {
+    number: 3,
+    name: 'Independence',
+    description:
+      'Being independent means you can decide, follow through, and learn on your own, and still know when to ask for help.',
+    topics: [
+      'independent decision-making',
+      'discipline',
+      'consistency',
+      'completing responsibilities',
+      'personal skill development',
+    ],
+  },
+  {
+    number: 4,
+    name: 'Integration',
+    description:
+      'All the practice comes together here. You stay steady on hard days, show up for other people, and look at how far you have come.',
+    topics: [
+      'emotional stability',
+      'empathy and loyalty',
+      'habit integration',
+      'taking initiative',
+      'evaluating personal growth',
     ],
   },
 ]

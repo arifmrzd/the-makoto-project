@@ -4,6 +4,7 @@ import { setTaskDone } from '@/services/journeyService'
 import { attempt } from '@/stores/uiStore'
 import type { DateKey, Task } from '@/types/entities'
 import { stepsDone } from '@/utils/journeyStats'
+import { t } from '@/utils/language'
 
 interface TaskListProps {
   tasks: Task[]
@@ -22,7 +23,11 @@ export function TaskList({ tasks, date, disabled }: TaskListProps) {
           <li key={task.id} className="flex items-center gap-2 pr-2.5">
             <CheckItem
               label={task.title}
-              description={daily ? `${done} dari ${task.target} hari` : 'Cukup sekali'}
+              description={
+                daily
+                  ? t(`${done} dari ${task.target} hari`, `${done} of ${task.target} days`)
+                  : t('Cukup sekali', 'Once is enough')
+              }
               checked={daily ? task.completedDates.includes(date) : done > 0}
               disabled={disabled}
               onChange={(checked) => attempt(setTaskDone(task.id, date, checked))}

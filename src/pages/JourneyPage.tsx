@@ -7,6 +7,7 @@ import { useJourney } from '@/hooks/useData'
 import type { DateKey, Phase, Task, Week } from '@/types/entities'
 import { formatRange } from '@/utils/date'
 import { journeyProgress, nextWeek, weekProgress } from '@/utils/journeyStats'
+import { t } from '@/utils/language'
 import { weekDates } from '@/utils/program'
 
 export function JourneyPage() {
@@ -21,11 +22,17 @@ export function JourneyPage() {
   return (
     <>
       <PageHeader
-        title="Perjalanan"
+        title={t('Perjalanan', 'Journey')}
         description={
           progress.completed === 0
-            ? '12 minggu dalam empat fase. Ikuti urutannya kalau bisa, tetapi semua minggu boleh dibuka kapan saja.'
-            : `${progress.completed} dari ${progress.total} minggu selesai (${progress.percent}%).`
+            ? t(
+                '12 minggu dalam empat fase. Ikuti urutannya kalau bisa, tetapi semua minggu boleh dibuka kapan saja.',
+                '12 weeks in four phases. Follow the order if you can, but every week can be opened at any time.',
+              )
+            : t(
+                `${progress.completed} dari ${progress.total} minggu selesai (${progress.percent}%).`,
+                `${progress.completed} of ${progress.total} weeks complete (${progress.percent}%).`,
+              )
         }
       />
       <div className="flex flex-col gap-12">
@@ -59,7 +66,7 @@ function PhaseSection({ phase, weeks, tasks, startDate, today, recommendedId }: 
     <section aria-labelledby={phase.id} className="grid gap-x-12 gap-y-5 lg:grid-cols-[minmax(0,20rem)_1fr]">
       <div className="lg:sticky lg:top-10 lg:self-start">
         <h2 id={phase.id} className="text-2xl">
-          Fase {phase.number}: {phase.name}
+          {t('Fase', 'Phase')} {phase.number}: {phase.name}
         </h2>
         <p className="mt-2 max-w-prose text-sm text-silver">{phase.description}</p>
         <p className="mt-3 text-sm text-muted first-letter:uppercase">{phase.topics.join(', ')}.</p>
@@ -102,12 +109,12 @@ function WeekRow({ week, percent, dates, today, recommended }: WeekRowProps) {
         <MoonPhase value={week.completedAt ? 1 : percent / 100} size={34} className="mt-0.5 shrink-0" />
         <span className="min-w-0">
           <span className="block text-sm text-muted">
-            Minggu {week.number}, {formatRange(dates.from, dates.to)}
+            {t('Minggu', 'Week')} {week.number}, {formatRange(dates.from, dates.to)}
           </span>
           <span className="block font-display text-lg leading-snug font-semibold">{week.title}</span>
           <span className="mt-1 block text-sm text-silver">
             {weekStatus(week, percent, dates, today)}
-            {recommended && <span className="text-accent"> Disarankan berikutnya.</span>}
+            {recommended && <span className="text-accent"> {t('Disarankan berikutnya.', 'Suggested next.')}</span>}
           </span>
         </span>
       </Link>
@@ -116,9 +123,16 @@ function WeekRow({ week, percent, dates, today, recommended }: WeekRowProps) {
 }
 
 function weekStatus(week: Week, percent: number, dates: { from: DateKey; to: DateKey }, today: DateKey): string {
-  if (week.completedAt) return 'Selesai.'
-  const progress = percent > 0 ? `${percent}% langkah tercapai.` : 'Belum dikerjakan.'
-  if (dates.to < today) return `${progress} Jadwalnya sudah lewat, tetapi masih bisa dikerjakan.`
-  if (dates.from > today) return percent > 0 ? progress : 'Belum sampai jadwalnya.'
-  return `Minggu ini. ${progress}`
+  if (week.completedAt) return t('Selesai.', 'Complete.')
+  const progress =
+    percent > 0
+      ? t(`${percent}% langkah tercapai.`, `${percent}% of the steps done.`)
+      : t('Belum dikerjakan.', 'Not started.')
+  if (dates.to < today) {
+    return `${progress} ${t('Jadwalnya sudah lewat, tetapi masih bisa dikerjakan.', 'Its dates have passed, but you can still do it.')}`
+  }
+  if (dates.from > today) {
+    return percent > 0 ? progress : t('Belum sampai jadwalnya.', 'Its dates have not come yet.')
+  }
+  return `${t('Minggu ini.', 'This week.')} ${progress}`
 }

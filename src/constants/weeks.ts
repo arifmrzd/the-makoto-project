@@ -13,6 +13,7 @@ export interface WeekContent {
 /** Days per week a daily task should be done. Two free days keep one bad day from failing the week. */
 export const DAILY_TASK_TARGET = 5
 
+/** Stored as they are. `localize` in db/seed.ts shows the ones in weeks.en.ts. */
 export const WEEKS: WeekContent[] = [
   {
     number: 1,

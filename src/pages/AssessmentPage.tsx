@@ -13,6 +13,7 @@ import { attempt } from '@/stores/uiStore'
 import { type Assessment, DIMENSIONS, type Scores } from '@/types/entities'
 import { averageScore, formatScore } from '@/utils/assessmentStats'
 import { formatDate } from '@/utils/date'
+import { t } from '@/utils/language'
 import { getProgramPosition } from '@/utils/program'
 
 const SCORE_OPTIONS = [1, 2, 3, 4, 5].map((score) => ({
@@ -33,18 +34,26 @@ export function AssessmentPage() {
   return (
     <>
       <PageHeader
-        title="Asesmen mingguan"
+        title={t('Asesmen mingguan', 'Weekly assessment')}
         description={
           week === null
-            ? 'Nilai tujuh hal tentang dirimu belakangan ini. Entri ini dicatat di luar jadwal program.'
-            : `Minggu ${week} dari 12. Nilai tujuh hal tentang dirimu selama minggu ini.`
+            ? t(
+                'Nilai tujuh hal tentang dirimu belakangan ini. Entri ini dicatat di luar jadwal program.',
+                'Rate seven things about yourself in recent days. This entry is recorded outside the program schedule.',
+              )
+            : t(
+                `Minggu ${week} dari 12. Nilai tujuh hal tentang dirimu selama minggu ini.`,
+                `Week ${week} of 12. Rate seven things about yourself this week.`,
+              )
         }
-        back={{ to: '/analytics', label: 'Analitik' }}
+        back={{ to: '/analytics', label: t('Analitik', 'Analytics') }}
       />
       {previous && (
         <p className="mb-6 max-w-prose rounded-control border border-line-strong px-4 py-3 text-sm text-silver">
-          Kamu sudah mengisi asesmen minggu {week} pada {formatDate(previous.date, 'long')}. Mengisi lagi akan menambah
-          entri baru, yang lama tidak berubah.
+          {t(
+            `Kamu sudah mengisi asesmen minggu ${week} pada ${formatDate(previous.date, 'long')}. Mengisi lagi akan menambah entri baru, yang lama tidak berubah.`,
+            `You already took the assessment for week ${week} on ${formatDate(previous.date, 'long')}. Taking it again adds a new entry and leaves the old one unchanged.`,
+          )}
         </p>
       )}
       <div className="grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
@@ -76,7 +85,10 @@ function AssessmentForm() {
       return
     }
     setSaving(true)
-    const saved = await attempt(submitAssessment({ scores: scores as Scores, reflection }, today), 'Asesmen disimpan.')
+    const saved = await attempt(
+      submitAssessment({ scores: scores as Scores, reflection }, today),
+      t('Asesmen disimpan.', 'Assessment saved.'),
+    )
     if (saved) await navigate('/analytics')
     // Also after a save: another navigation can interrupt this one, which leaves the form on screen.
     setSaving(false)
@@ -84,7 +96,12 @@ function AssessmentForm() {
 
   return (
     <form ref={form} noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-9">
-      <p className="text-silver">1 berarti perlu banyak perbaikan, 5 berarti konsisten dan menyatu.</p>
+      <p className="text-silver">
+        {t(
+          '1 berarti perlu banyak perbaikan, 5 berarti konsisten dan menyatu.',
+          'From 1 (needs significant improvement) to 5 (consistent and integrated).',
+        )}
+      </p>
       {DIMENSIONS.map((dimension) => {
         const { label, description } = DIMENSION_INFO[dimension]
         const score = scores[dimension]
@@ -97,12 +114,20 @@ function AssessmentForm() {
             options={SCORE_OPTIONS}
             value={score}
             onChange={(value) => setScores((current) => ({ ...current, [dimension]: value }))}
-            note={score === undefined ? 'Belum dipilih' : SCORE_LABELS[score]}
-            error={submitted && score === undefined ? `Pilih satu skor untuk ${label.toLowerCase()}.` : undefined}
+            note={score === undefined ? t('Belum dipilih', 'Not chosen yet') : SCORE_LABELS[score]}
+            error={
+              submitted && score === undefined
+                ? `${t('Pilih satu skor untuk', 'Choose a score for')} ${label.toLowerCase()}.`
+                : undefined
+            }
           />
         )
       })}
-      <Field label="Refleksi (opsional)" hint="Apa yang membuat skormu seperti ini?" className="max-w-prose">
+      <Field
+        label={t('Refleksi (opsional)', 'Reflection (optional)')}
+        hint={t('Apa yang membuat skormu seperti ini?', 'What made your scores turn out like this?')}
+        className="max-w-prose"
+      >
         {(control) => (
           <textarea
             {...control}
@@ -113,7 +138,7 @@ function AssessmentForm() {
         )}
       </Field>
       <Button type="submit" variant="primary" disabled={saving} className="self-start">
-        {saving ? 'Menyimpan...' : 'Simpan asesmen'}
+        {saving ? t('Menyimpan...', 'Saving...') : t('Simpan asesmen', 'Save assessment')}
       </Button>
     </form>
   )
@@ -123,10 +148,15 @@ function History({ assessments }: { assessments: Assessment[] }) {
   return (
     <section aria-labelledby="assessment-history">
       <h2 id="assessment-history" className="text-xl">
-        Riwayat
+        {t('Riwayat', 'History')}
       </h2>
       {assessments.length === 0 && (
-        <p className="mt-2 text-sm text-muted">Belum ada. Asesmen pertamamu akan menjadi titik pembanding.</p>
+        <p className="mt-2 text-sm text-muted">
+          {t(
+            'Belum ada. Asesmen pertamamu akan menjadi titik pembanding.',
+            'Nothing yet. Your first assessment will be the point of comparison.',
+          )}
+        </p>
       )}
       <ul className="mt-2 divide-y divide-line">
         {assessments.toReversed().map(({ id, date, weekNumber, scores, reflection }) => (
@@ -134,7 +164,7 @@ function History({ assessments }: { assessments: Assessment[] }) {
             <details>
               <summary className="min-h-11 content-center py-2 text-sm">
                 {formatDate(date, 'long')}
-                {weekNumber && `, minggu ${weekNumber}`}: rata-rata{' '}
+                {weekNumber && `, ${t('minggu', 'week')} ${weekNumber}`}: {t('rata-rata', 'average')}{' '}
                 <span className="numeric font-medium">{formatScore(averageScore(scores))}</span>
               </summary>
               <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 pb-3 text-sm">

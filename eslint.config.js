@@ -29,7 +29,7 @@ export default defineConfig([
         'error',
         {
           patterns: [
-            { group: ['dexie', '@/db', '@/db/*'], message: 'Akses database hanya lewat @/services.' },
+            { group: ['dexie', '@/db', '@/db/*'], message: 'Access the database only through @/services.' },
           ],
         },
       ],

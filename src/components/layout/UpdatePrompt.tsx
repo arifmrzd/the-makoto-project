@@ -1,5 +1,6 @@
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { Button } from '@/components/ui/Button'
+import { t } from '@/utils/language'
 
 export function UpdatePrompt() {
   const {
@@ -16,13 +17,18 @@ export function UpdatePrompt() {
       role="alert"
       className="fixed inset-x-4 top-4 z-30 mx-auto flex max-w-lg flex-wrap items-center justify-between gap-3 rounded-card border border-line-strong bg-raised p-4 shadow-lg"
     >
-      <p className="text-sm">Versi baru sudah siap. Selesaikan tulisanmu dulu, lalu muat ulang.</p>
+      <p className="text-sm">
+        {t(
+          'Versi baru sudah siap. Selesaikan tulisanmu dulu, lalu muat ulang.',
+          'A new version is ready. Finish what you are writing first, then reload.',
+        )}
+      </p>
       <div className="flex gap-2">
         <Button variant="ghost" onClick={() => setNeedRefresh(false)}>
-          Nanti
+          {t('Nanti', 'Later')}
         </Button>
         <Button variant="primary" onClick={() => void updateServiceWorker()}>
-          Muat ulang
+          {t('Muat ulang', 'Reload')}
         </Button>
       </div>
     </div>

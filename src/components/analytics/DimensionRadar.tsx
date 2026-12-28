@@ -10,6 +10,7 @@ import {
 import { DIMENSION_INFO, SCORE_LABELS } from '@/constants/dimensions'
 import { type Assessment, DIMENSIONS } from '@/types/entities'
 import { formatDate } from '@/utils/date'
+import { t } from '@/utils/language'
 import { ChartTooltip } from './ChartTooltip'
 
 interface DimensionRadarProps {
@@ -38,8 +39,13 @@ export function DimensionRadar({ assessment, comparison }: DimensionRadarProps) 
       data={data}
       // The labels need the same room at every size, so they get a margin instead of a share of the radius.
       outerRadius="100%"
-      margin={{ top: 36, right: 88, bottom: 34, left: 74 }}
-      aria-label="Grafik radar tujuh dimensi. Semua angkanya ada di tabel di bawah atau di sampingnya."
+      margin={{ top: 36, right: t(88, 92), bottom: 34, left: 74 }}
+      // The English labels are long on the right and short on the left.
+      cx={t('50%', '47%')}
+      aria-label={t(
+        'Grafik radar tujuh dimensi. Semua angkanya ada di tabel di bawah atau di sampingnya.',
+        'Radar chart of the seven dimensions. All its numbers are in the table below or beside it.',
+      )}
       className="mx-auto aspect-4/3 w-full max-w-lg"
     >
       <PolarGrid gridType="circle" stroke="var(--line)" />
@@ -79,7 +85,7 @@ export function DimensionRadar({ assessment, comparison }: DimensionRadarProps) 
           if (comparison) {
             rows.push({
               value: String(point.compared),
-              label: `pada ${formatDate(comparison.date, 'short')}`,
+              label: `${t('pada', 'on')} ${formatDate(comparison.date, 'short')}`,
               color: 'var(--moon-past)',
             })
           }

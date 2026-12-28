@@ -14,6 +14,7 @@ import { attempt } from '@/stores/uiStore'
 import type { UserProfile } from '@/types/entities'
 import { formatDate, formatTimestamp } from '@/utils/date'
 import { fieldErrors } from '@/utils/errors'
+import { t } from '@/utils/language'
 import { describeProgram } from '@/utils/program'
 
 export function ProfilePage() {
@@ -26,46 +27,57 @@ export function ProfilePage() {
     {
       to: '/profile/code',
       label: 'Personal Code',
-      description: 'Sepuluh prinsip untuk diingat saat harus memilih',
+      description: t(
+        'Sepuluh prinsip untuk diingat saat harus memilih',
+        'Ten principles to remember when you have to choose',
+      ),
       icon: ScrollText,
     },
     {
       to: '/profile/pause',
       label: 'P.A.U.S.E',
-      description: 'Lima langkah saat emosi sedang kuat',
+      description: t('Lima langkah saat emosi sedang kuat', 'Five steps for when emotions are strong'),
       icon: CirclePause,
     },
     {
       to: '/profile/settings',
-      label: 'Pengaturan',
-      description: 'Tema, ambang hari berhasil, dan pengingat',
+      label: t('Pengaturan', 'Settings'),
+      description: t(
+        'Bahasa, tema, ambang hari berhasil, dan pengingat',
+        'Language, theme, successful day threshold, and reminder',
+      ),
       icon: SlidersHorizontal,
     },
     {
       to: '/profile/data',
-      label: 'Data dan cadangan',
+      label: t('Data dan cadangan', 'Data and backup'),
       description: settings.lastBackupAt
-        ? `Cadangan terakhir ${formatTimestamp(settings.lastBackupAt)}`
-        : 'Belum pernah dicadangkan',
+        ? `${t('Cadangan terakhir', 'Last backup')} ${formatTimestamp(settings.lastBackupAt)}`
+        : t('Belum pernah dicadangkan', 'Never backed up'),
       icon: HardDrive,
     },
   ]
 
   return (
     <>
-      <PageHeader title="Profil" actions={<Button onClick={() => setEditing(true)}>Ubah profil</Button>} />
+      <PageHeader
+        title={t('Profil', 'Profile')}
+        actions={<Button onClick={() => setEditing(true)}>{t('Ubah profil', 'Edit profile')}</Button>}
+      />
       <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_minmax(0,26rem)]">
         <div>
           <p className="font-display text-3xl leading-tight font-semibold break-words sm:text-5xl sm:leading-tight">
             <Motto text={profile.motto} />
           </p>
           <dl className="mt-10 grid max-w-xl gap-y-4 sm:grid-cols-[11rem_1fr]">
-            <Fact label="Nama panggilan">{profile.displayName}</Fact>
-            <Fact label="Tanggal mulai">{formatDate(profile.startDate, 'full')}</Fact>
-            <Fact label="Posisi sekarang">{describeProgram(profile.startDate, today, journey.phases)}</Fact>
+            <Fact label={t('Nama panggilan', 'Display name')}>{profile.displayName}</Fact>
+            <Fact label={t('Tanggal mulai', 'Start date')}>{formatDate(profile.startDate, 'full')}</Fact>
+            <Fact label={t('Posisi sekarang', 'Where you are now')}>
+              {describeProgram(profile.startDate, today, journey.phases)}
+            </Fact>
           </dl>
         </div>
-        <nav aria-label="Bagian profil">
+        <nav aria-label={t('Bagian profil', 'Profile sections')}>
           <ul className="divide-y divide-line">
             {links.map((link) => (
               <ProfileLink key={link.to} {...link} />
@@ -73,7 +85,7 @@ export function ProfilePage() {
           </ul>
         </nav>
       </div>
-      <Dialog open={editing} onClose={() => setEditing(false)} title="Ubah profil">
+      <Dialog open={editing} onClose={() => setEditing(false)} title={t('Ubah profil', 'Edit profile')}>
         <ProfileForm profile={profile} onClose={() => setEditing(false)} />
       </Dialog>
     </>
@@ -126,7 +138,7 @@ function ProfileForm({ profile, onClose }: { profile: UserProfile; onClose: () =
     event.preventDefault()
     setSubmitted(true)
     if (!profileInputSchema.safeParse(form).success) return
-    if (await attempt(updateProfile(form), 'Profil diperbarui.')) onClose()
+    if (await attempt(updateProfile(form), t('Profil diperbarui.', 'Profile updated.'))) onClose()
   }
 
   return (
@@ -135,12 +147,15 @@ function ProfileForm({ profile, onClose }: { profile: UserProfile; onClose: () =
         value={form}
         onChange={setForm}
         errors={errors}
-        startDateHint="Mengubahnya menggeser jadwal semua minggu. Catatanmu tetap di tanggalnya."
+        startDateHint={t(
+          'Mengubahnya menggeser jadwal semua minggu. Catatanmu tetap di tanggalnya.',
+          'Changing it moves the schedule of every week. Your records stay on their dates.',
+        )}
       />
       <div className="mt-2 flex flex-wrap justify-end gap-3">
-        <Button onClick={onClose}>Batal</Button>
+        <Button onClick={onClose}>{t('Batal', 'Cancel')}</Button>
         <Button type="submit" variant="primary">
-          Simpan profil
+          {t('Simpan profil', 'Save profile')}
         </Button>
       </div>
     </form>

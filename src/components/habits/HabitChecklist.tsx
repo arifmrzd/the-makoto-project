@@ -4,6 +4,7 @@ import { setHabitCompletion } from '@/services/habitService'
 import { attempt } from '@/stores/uiStore'
 import type { DateKey, Habit, HabitLog } from '@/types/entities'
 import { isActiveOn } from '@/utils/habitStats'
+import { t } from '@/utils/language'
 
 interface HabitChecklistProps {
   habits: Habit[]
@@ -19,7 +20,11 @@ export function HabitChecklist({ habits, logs, date, disabled, detailed, trailin
   const active = habits.filter((habit) => isActiveOn(habit, date))
   const done = new Set(logs.filter((log) => log.date === date && log.completed).map(({ habitId }) => habitId))
   if (active.length === 0) {
-    return <p className="text-sm text-muted">Tidak ada kebiasaan aktif pada tanggal ini.</p>
+    return (
+      <p className="text-sm text-muted">
+        {t('Tidak ada kebiasaan aktif pada tanggal ini.', 'No active habits on this date.')}
+      </p>
+    )
   }
   return (
     <ul className="-mx-2.5">

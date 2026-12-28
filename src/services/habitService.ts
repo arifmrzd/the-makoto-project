@@ -1,19 +1,23 @@
 import type { z } from 'zod'
 import { db } from '@/db/database'
+import { localize } from '@/db/seed'
 import { type DateKey, type Habit, habitLogSchema, habitSchema } from '@/types/entities'
 import { addDays, timestamp, toDateKey } from '@/utils/date'
 import { AppError } from '@/utils/errors'
 import { newId } from '@/utils/id'
+import { t } from '@/utils/language'
+
+const HABIT_NOT_FOUND = t('Kebiasaan tidak ditemukan.', 'This habit was not found.')
 
 export const habitInputSchema = habitSchema.pick({ name: true, description: true })
 export type HabitInput = z.infer<typeof habitInputSchema>
 
-export const listHabits = () => db.habits.orderBy('order').toArray()
+export const listHabits = async () => (await db.habits.orderBy('order').toArray()).map(localize)
 export const listHabitLogs = () => db.habitLogs.toArray()
 
 async function requireHabit(id: string): Promise<Habit> {
   const habit = await db.habits.get(id)
-  if (!habit) throw new AppError('Kebiasaan tidak ditemukan.')
+  if (!habit) throw new AppError(HABIT_NOT_FOUND)
   return habit
 }
 
@@ -38,7 +42,7 @@ export async function createHabit(input: HabitInput, today: DateKey): Promise<Ha
 export async function updateHabit(id: string, input: HabitInput) {
   const fields = habitInputSchema.parse(input)
   const updated = await db.habits.update(id, { ...fields, updatedAt: timestamp() })
-  if (!updated) throw new AppError('Kebiasaan tidak ditemukan.')
+  if (!updated) throw new AppError(HABIT_NOT_FOUND)
 }
 
 /** Ends the active period. Past days keep the habit, and so does today if it was already done. */
@@ -70,7 +74,7 @@ export async function restoreHabit(id: string, today: DateKey) {
 
 export async function setHabitCompletion(habitId: string, date: DateKey, completed: boolean) {
   habitLogSchema.shape.date.parse(date)
-  if (date > toDateKey(new Date())) throw new AppError('Tanggal itu belum tiba.')
+  if (date > toDateKey(new Date())) throw new AppError(t('Tanggal itu belum tiba.', 'That day has not come yet.'))
   await db.transaction('rw', db.habits, db.habitLogs, async () => {
     await requireHabit(habitId)
     const now = timestamp()

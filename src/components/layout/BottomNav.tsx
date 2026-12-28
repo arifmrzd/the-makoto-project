@@ -1,10 +1,11 @@
 import { NavLink } from 'react-router'
 import { NAV_ITEMS } from '@/app/nav'
+import { t } from '@/utils/language'
 
 export function BottomNav() {
   return (
     <nav
-      aria-label="Navigasi utama"
+      aria-label={t('Navigasi utama', 'Main navigation')}
       className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-sunken pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="flex justify-between px-1">

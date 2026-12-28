@@ -4,6 +4,7 @@ import { Dialog } from '@/components/ui/Dialog'
 import { Field } from '@/components/ui/Field'
 import { type HabitInput, habitInputSchema } from '@/services/habitService'
 import { fieldErrors } from '@/utils/errors'
+import { t } from '@/utils/language'
 
 interface HabitFormDialogProps {
   open: boolean
@@ -41,7 +42,7 @@ function HabitForm({
 
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
-      <Field label="Nama kebiasaan" error={errors.name}>
+      <Field label={t('Nama kebiasaan', 'Habit name')} error={errors.name}>
         {(control) => (
           <input
             {...control}
@@ -52,7 +53,14 @@ function HabitForm({
           />
         )}
       </Field>
-      <Field label="Keterangan (opsional)" hint="Ukuran kecil yang jelas, misalnya durasi atau jumlah." error={errors.description}>
+      <Field
+        label={t('Keterangan (opsional)', 'Description (optional)')}
+        hint={t(
+          'Ukuran kecil yang jelas, misalnya durasi atau jumlah.',
+          'A small, clear measure, such as a duration or an amount.',
+        )}
+        error={errors.description}
+      >
         {(control) => (
           <input
             {...control}
@@ -64,7 +72,7 @@ function HabitForm({
         )}
       </Field>
       <div className="mt-2 flex flex-wrap justify-end gap-3">
-        <Button onClick={onClose}>Batal</Button>
+        <Button onClick={onClose}>{t('Batal', 'Cancel')}</Button>
         <Button type="submit" variant="primary">
           {submitLabel}
         </Button>

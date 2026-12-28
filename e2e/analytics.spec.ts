@@ -1,15 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { DIMENSIONS, navigateTo, onboard, openPage } from './helpers'
-
-async function assess(page: Page, score: number, empathy: number) {
-  await openPage(page, '/analytics/assessment')
-  for (const name of DIMENSIONS) {
-    const value = name === 'Empati' ? empathy : score
-    await page.getByRole('group', { name }).getByRole('radio', { name: new RegExp(`^${value},`) }).check()
-  }
-  await page.getByRole('button', { name: 'Simpan asesmen' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Analitik')
-}
+import { assess, navigateTo, onboard, openPage } from './helpers'
 
 const weekCells = (page: Page, name: RegExp) =>
   page.getByRole('region', { name: 'Ringkasan tiap minggu' }).getByRole('row', { name }).getByRole('cell')

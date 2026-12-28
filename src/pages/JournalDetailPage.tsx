@@ -9,6 +9,7 @@ import { useJournal } from '@/hooks/useData'
 import { deleteJournal } from '@/services/journalService'
 import { attempt } from '@/stores/uiStore'
 import { formatDate } from '@/utils/date'
+import { t } from '@/utils/language'
 import { NotFoundPage } from './NotFoundPage'
 
 export function JournalDetailPage() {
@@ -26,7 +27,7 @@ export function JournalDetailPage() {
   const remove = async () => {
     // Leaves first, so this page never shows an entry that is already gone.
     await navigate('/journal', { replace: true })
-    void attempt(deleteJournal(journal.id), 'Jurnal dihapus.')
+    void attempt(deleteJournal(journal.id), t('Jurnal dihapus.', 'Journal entry deleted.'))
   }
 
   return (
@@ -34,14 +35,14 @@ export function JournalDetailPage() {
       <PageHeader
         title={journal.title.trim() || date}
         description={journal.title.trim() ? `${template}. ${date}.` : template}
-        back={{ to: '/journal', label: 'Jurnal' }}
+        back={{ to: '/journal', label: t('Jurnal', 'Journal') }}
         actions={
           <>
             <Link to={`/journal/${journal.id}/edit`} className={buttonClass()}>
-              Ubah
+              {t('Ubah', 'Edit')}
             </Link>
             <Button variant="danger" onClick={() => setConfirming(true)}>
-              Hapus
+              {t('Hapus', 'Delete')}
             </Button>
           </>
         }
@@ -58,13 +59,13 @@ export function JournalDetailPage() {
           <dl className="flex flex-wrap gap-x-10 gap-y-3 border-t border-line pt-5 text-sm">
             {journal.mood && (
               <div>
-                <dt className="text-muted">Suasana hati</dt>
+                <dt className="text-muted">{t('Suasana hati', 'Mood')}</dt>
                 <dd className="mt-0.5">{MOOD_LABELS[journal.mood]}</dd>
               </div>
             )}
             {journal.tags.length > 0 && (
               <div className="min-w-0">
-                <dt className="text-muted">Tag</dt>
+                <dt className="text-muted">{t('Tag', 'Tags')}</dt>
                 <dd className="mt-0.5 break-words">{journal.tags.join(', ')}</dd>
               </div>
             )}
@@ -74,12 +75,15 @@ export function JournalDetailPage() {
       <ConfirmDialog
         open={confirming}
         onClose={() => setConfirming(false)}
-        title="Hapus jurnal ini?"
-        confirmLabel="Hapus jurnal"
+        title={t('Hapus jurnal ini?', 'Delete this journal entry?')}
+        confirmLabel={t('Hapus jurnal', 'Delete entry')}
         danger
         onConfirm={() => void remove()}
       >
-        Jurnal ini akan hilang dari perangkat dan tidak bisa dikembalikan, kecuali kamu punya cadangannya.
+        {t(
+          'Jurnal ini akan hilang dari perangkat dan tidak bisa dikembalikan, kecuali kamu punya cadangannya.',
+          'This entry will be removed from the device and cannot be brought back, unless you have a backup of it.',
+        )}
       </ConfirmDialog>
     </article>
   )

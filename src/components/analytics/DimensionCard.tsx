@@ -8,6 +8,7 @@ import { ASSESSMENT_DISCLAIMER, DIMENSION_INFO } from '@/constants/dimensions'
 import { type Assessment, DIMENSIONS } from '@/types/entities'
 import { averageScore, formatScore } from '@/utils/assessmentStats'
 import { formatDate } from '@/utils/date'
+import { locale, t } from '@/utils/language'
 import { DimensionRadar } from './DimensionRadar'
 
 const NO_COMPARISON = 'none'
@@ -25,16 +26,19 @@ export function DimensionCard({ assessments, className = '' }: DimensionCardProp
   const shown = assessments.find(({ id }) => id === shownId) ?? assessments.at(-1)
   if (!shown) {
     return (
-      <Card title="Tujuh dimensi" className={className}>
+      <Card title={t('Tujuh dimensi', 'Seven dimensions')} className={className}>
         <EmptyState
-          title="Belum ada asesmen"
+          title={t('Belum ada asesmen', 'No assessments yet')}
           action={
             <Link to="/analytics/assessment" className={buttonClass()}>
-              Isi asesmen pertama
+              {t('Isi asesmen pertama', 'Take your first assessment')}
             </Link>
           }
         >
-          Setelah kamu menilai tujuh dimensi, bentuknya muncul di sini dan bisa dibandingkan dengan minggu lain.
+          {t(
+            'Setelah kamu menilai tujuh dimensi, bentuknya muncul di sini dan bisa dibandingkan dengan minggu lain.',
+            'Once you have rated the seven dimensions, their shape appears here and can be compared with other weeks.',
+          )}
         </EmptyState>
       </Card>
     )
@@ -45,10 +49,10 @@ export function DimensionCard({ assessments, className = '' }: DimensionCardProp
     comparedId === NO_COMPARISON ? undefined : (others.find(({ id }) => id === comparedId) ?? others[0])
 
   return (
-    <Card title="Tujuh dimensi" className={`@container ${className}`}>
+    <Card title={t('Tujuh dimensi', 'Seven dimensions')} className={`@container ${className}`}>
       {others.length > 0 && (
         <div className="mb-6 grid gap-4 @lg:grid-cols-2">
-          <Field label="Asesmen">
+          <Field label={t('Asesmen', 'Assessment')}>
             {(control) => (
               <select
                 {...control}
@@ -60,7 +64,7 @@ export function DimensionCard({ assessments, className = '' }: DimensionCardProp
               </select>
             )}
           </Field>
-          <Field label="Dibandingkan dengan">
+          <Field label={t('Dibandingkan dengan', 'Compared with')}>
             {(control) => (
               <select
                 {...control}
@@ -69,7 +73,7 @@ export function DimensionCard({ assessments, className = '' }: DimensionCardProp
                 onChange={(event) => setComparedId(event.target.value)}
               >
                 <AssessmentOptions assessments={others} />
-                <option value={NO_COMPARISON}>Tanpa pembanding</option>
+                <option value={NO_COMPARISON}>{t('Tanpa pembanding', 'No comparison')}</option>
               </select>
             )}
           </Field>
@@ -80,7 +84,9 @@ export function DimensionCard({ assessments, className = '' }: DimensionCardProp
         <ScoreTable assessment={shown} comparison={comparison} />
       </div>
       {others.length === 0 && (
-        <p className="mt-4 text-sm text-silver">Perbandingan muncul setelah asesmen kedua.</p>
+        <p className="mt-4 text-sm text-silver">
+          {t('Perbandingan muncul setelah asesmen kedua.', 'A comparison appears after your second assessment.')}
+        </p>
       )}
       <p className="mt-4 max-w-prose text-sm text-muted">{ASSESSMENT_DISCLAIMER}</p>
     </Card>
@@ -96,7 +102,7 @@ function AssessmentOptions({ assessments }: { assessments: Assessment[] }) {
   ))
 }
 
-const signed = new Intl.NumberFormat('id-ID', { signDisplay: 'exceptZero', maximumFractionDigits: 1 })
+const signed = new Intl.NumberFormat(locale, { signDisplay: 'exceptZero', maximumFractionDigits: 1 })
 const roundScore = (score: number) => Math.round(score * 10) / 10
 
 function ScoreTable({ assessment, comparison }: { assessment: Assessment; comparison?: Assessment }) {
@@ -104,25 +110,27 @@ function ScoreTable({ assessment, comparison }: { assessment: Assessment; compar
   const comparedAverage = comparison && roundScore(averageScore(comparison.scores))
   return (
     <table className="w-full text-sm">
-      <caption className="sr-only">Skor tujuh dimensi dan selisihnya</caption>
+      <caption className="sr-only">
+        {t('Skor tujuh dimensi dan selisihnya', 'Scores of the seven dimensions and the change')}
+      </caption>
       <thead>
         <tr className="border-b border-line align-bottom">
           <th scope="col" className="py-2 text-left font-normal text-muted">
-            Dimensi
+            {t('Dimensi', 'Dimension')}
           </th>
           {comparison && (
-            <th scope="col" className="py-2 pl-2 text-right font-normal whitespace-nowrap text-silver">
+            <th scope="col" className="py-2 pl-2 text-right font-normal text-silver">
               <span aria-hidden="true" className="mb-1 ml-auto block h-0.5 w-6 rounded-full bg-moon-past" />
               {formatDate(comparison.date, 'short')}
             </th>
           )}
-          <th scope="col" className="py-2 pl-2 text-right font-normal whitespace-nowrap text-silver">
+          <th scope="col" className="py-2 pl-2 text-right font-normal text-silver">
             <span aria-hidden="true" className="mb-1 ml-auto block h-0.5 w-6 rounded-full bg-moon-lit" />
             {formatDate(assessment.date, 'short')}
           </th>
           {comparison && (
             <th scope="col" className="py-2 pl-2 text-right font-normal text-muted">
-              Selisih
+              {t('Selisih', 'Change')}
             </th>
           )}
         </tr>
@@ -146,7 +154,7 @@ function ScoreTable({ assessment, comparison }: { assessment: Assessment; compar
       <tfoot>
         <tr className="border-t border-line">
           <th scope="row" className="py-2 text-left font-medium">
-            Rata-rata
+            {t('Rata-rata', 'Average')}
           </th>
           {comparedAverage !== undefined && (
             <td className="numeric pl-3 text-right text-silver">{formatScore(comparedAverage)}</td>

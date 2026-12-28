@@ -4,6 +4,7 @@ import { SaveStatus } from '@/components/ui/SaveStatus'
 import { useAutosave } from '@/hooks/useAutosave'
 import { saveDailyNote } from '@/services/dailyNoteService'
 import type { DailyNote, DateKey } from '@/types/entities'
+import { t } from '@/utils/language'
 
 interface FocusCardProps {
   date: DateKey
@@ -13,7 +14,12 @@ interface FocusCardProps {
   className?: string
 }
 
-export function FocusCard({ date, stored, title = 'Fokus hari ini', className }: FocusCardProps) {
+export function FocusCard({
+  date,
+  stored,
+  title = t('Fokus hari ini', "Today's focus"),
+  className,
+}: FocusCardProps) {
   const [focus, setFocus] = useState(stored?.focus ?? '')
   const { status } = useAutosave(focus, (value, closing) =>
     saveDailyNote(date, { focus: value }, closing ? stored : undefined),
@@ -25,7 +31,7 @@ export function FocusCard({ date, stored, title = 'Fokus hari ini', className }:
         rows={2}
         className="control field-sizing-content min-h-18 resize-none"
         maxLength={160}
-        placeholder="Satu hal yang ingin kamu jaga"
+        placeholder={t('Satu hal yang ingin kamu jaga', 'One thing you want to hold on to')}
         value={focus}
         onChange={(event) => setFocus(event.target.value)}
       />

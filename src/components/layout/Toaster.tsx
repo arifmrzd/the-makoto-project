@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { IconButton } from '@/components/ui/Button'
 import { useUiStore } from '@/stores/uiStore'
+import { t } from '@/utils/language'
 
 export function Toaster() {
   const toasts = useUiStore((state) => state.toasts)
@@ -18,7 +19,7 @@ export function Toaster() {
           }`}
         >
           <p className="py-2">{message}</p>
-          <IconButton label="Tutup pesan" onClick={() => dismiss(id)}>
+          <IconButton label={t('Tutup pesan', 'Close message')} onClick={() => dismiss(id)}>
             <X size={16} aria-hidden="true" />
           </IconButton>
         </div>

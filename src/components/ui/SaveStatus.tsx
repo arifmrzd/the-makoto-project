@@ -1,10 +1,14 @@
 import type { SaveStatus as Status } from '@/hooks/useAutosave'
+import { t } from '@/utils/language'
 
 const LABELS: Record<Status, string> = {
-  idle: 'Tersimpan otomatis saat kamu mengetik',
-  saving: 'Menyimpan...',
-  saved: 'Tersimpan',
-  error: 'Gagal menyimpan. Teksmu masih di sini, ubah sedikit untuk mencoba lagi.',
+  idle: t('Tersimpan otomatis saat kamu mengetik', 'Saved automatically as you type'),
+  saving: t('Menyimpan...', 'Saving...'),
+  saved: t('Tersimpan', 'Saved'),
+  error: t(
+    'Gagal menyimpan. Teksmu masih di sini, ubah sedikit untuk mencoba lagi.',
+    'Not saved. Your text is still here. Change it a little to try again.',
+  ),
 }
 
 export function SaveStatus({ status }: { status: Status }) {

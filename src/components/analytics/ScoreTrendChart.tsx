@@ -2,13 +2,14 @@ import { CartesianGrid, LabelList, Line, LineChart, Tooltip, YAxis } from 'recha
 import type { Assessment } from '@/types/entities'
 import type { WeekSummary } from '@/utils/analytics'
 import { formatScore } from '@/utils/assessmentStats'
+import { t } from '@/utils/language'
 import { ChartTooltip } from './ChartTooltip'
 import { AXIS_TICK, WeekAxis, weekTitle } from './WeekAxis'
 
 interface ScoreTrendChartProps {
   weeks: WeekSummary[]
   scoreOf: (assessment: Assessment) => number
-  /** What the score measures, such as "Empati". */
+  /** What the score measures, such as "Empathy". */
   label: string
 }
 
@@ -27,7 +28,10 @@ export function ScoreTrendChart({ weeks, scoreOf, label }: ScoreTrendChartProps)
     <LineChart
       responsive
       data={data}
-      aria-label={`Grafik garis skor per minggu: ${label}. Semua angkanya ada di tabel ringkasan.`}
+      aria-label={t(
+        `Grafik garis skor per minggu: ${label}. Semua angkanya ada di tabel ringkasan.`,
+        `Line chart of the score per week: ${label}. All its numbers are in the summary table.`,
+      )}
       className="h-56 w-full"
       margin={{ top: 20, right: 12, bottom: 0, left: 0 }}
     >
@@ -48,7 +52,9 @@ export function ScoreTrendChart({ weeks, scoreOf, label }: ScoreTrendChartProps)
           const point = payload[0]?.payload as Point | undefined
           if (!active || !point) return null
           const row =
-            point.score === null ? { value: 'Tidak ada asesmen', label: '' } : { value: formatScore(point.score), label }
+            point.score === null
+              ? { value: t('Tidak ada asesmen', 'No assessment'), label: '' }
+              : { value: formatScore(point.score), label }
           return <ChartTooltip title={weekTitle(point)} rows={[row]} />
         }}
       />

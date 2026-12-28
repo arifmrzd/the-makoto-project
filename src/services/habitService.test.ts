@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DEFAULT_HABITS_EN } from '@/constants/habits'
 import { db } from '@/db/database'
 import { onboard, TODAY, freshDatabase } from '@/test/db'
 import { overallStreaks } from '@/utils/habitStats'
@@ -65,6 +66,12 @@ describe('custom habits', () => {
     await updateHabit(id, { name: 'Rencana pagi', description: 'Tiga baris' })
     expect(await db.habits.get(id)).toMatchObject({ name: 'Rencana pagi', activePeriods })
     expect(await db.habitLogs.count()).toBe(1)
+  })
+
+  it('shows a built-in text in this language again after an edit in the other one', async () => {
+    const { id, name } = await firstHabit()
+    await updateHabit(id, { name: DEFAULT_HABITS_EN[0]!.name, description: 'Three lines' })
+    expect(await firstHabit()).toMatchObject({ name, description: 'Three lines' })
   })
 
   it('rejects an empty name', async () => {

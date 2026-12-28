@@ -1,6 +1,7 @@
 import { XAxis } from 'recharts'
 import type { WeekSummary } from '@/utils/analytics'
 import { formatDate, formatRange } from '@/utils/date'
+import { t } from '@/utils/language'
 
 export const AXIS_TICK = { fill: 'var(--muted)', fontSize: 12 }
 
@@ -23,5 +24,5 @@ export function WeekAxis() {
 
 export function weekTitle({ number, from, to }: Pick<WeekSummary, 'number' | 'from' | 'to'>): string {
   const dates = formatRange(from, to)
-  return number ? `Minggu ${number}, ${dates}` : dates
+  return number ? `${t('Minggu', 'Week')} ${number}, ${dates}` : dates
 }

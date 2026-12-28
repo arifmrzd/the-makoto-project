@@ -24,6 +24,9 @@ import {
   overallStreaks,
   progressByDay,
 } from '@/utils/habitStats'
+import { noun, t } from '@/utils/language'
+
+const dayUnit = (count: number) => noun(count, 'hari', 'day', 'days')
 
 export function HabitsPage() {
   const { settings, today } = useApp()
@@ -39,25 +42,33 @@ export function HabitsPage() {
   return (
     <>
       <PageHeader
-        title="Kebiasaan"
-        description={`Hari terhitung berhasil bila sedikitnya ${settings.successThreshold}% kebiasaan aktif selesai.`}
+        title={t('Kebiasaan', 'Habits')}
+        description={t(
+          `Hari terhitung berhasil bila sedikitnya ${settings.successThreshold}% kebiasaan aktif selesai.`,
+          `A day counts as successful when at least ${settings.successThreshold}% of active habits are done.`,
+        )}
         actions={
           <Button variant="primary" onClick={() => setAdding(true)}>
             <Plus size={18} aria-hidden="true" />
-            Tambah kebiasaan
+            {t('Tambah kebiasaan', 'Add habit')}
           </Button>
         }
       />
       <StatList
         className="mb-8"
         items={[
-          { label: 'Runtunan saat ini', value: current, unit: 'hari' },
-          { label: 'Runtunan terpanjang', value: longest, unit: 'hari' },
-          { label: 'Selesai sejak Senin', value: weekRate, unit: '%', empty: 'Belum ada catatan' },
+          { label: t('Runtunan saat ini', 'Current streak'), value: current, unit: dayUnit(current) },
+          { label: t('Runtunan terpanjang', 'Longest streak'), value: longest, unit: dayUnit(longest) },
+          {
+            label: t('Selesai sejak Senin', 'Done since Monday'),
+            value: weekRate,
+            unit: '%',
+            empty: t('Belum ada catatan', 'No record yet'),
+          },
         ]}
       />
       <div className="grid items-start gap-5 lg:grid-cols-2">
-        <Card title="Hari ini">
+        <Card title={t('Hari ini', 'Today')}>
           <HabitChecklist
             habits={habits}
             logs={logs}
@@ -68,22 +79,27 @@ export function HabitsPage() {
               return (
                 <Link
                   to={`/habits/${habit.id}`}
-                  aria-label={`Riwayat ${habit.name}, runtunan ${streak} hari`}
+                  aria-label={t(
+                    `Riwayat ${habit.name}, runtunan ${streak} hari`,
+                    `History of ${habit.name}, streak of ${streak} ${dayUnit(streak)}`,
+                  )}
                   className="flex min-h-11 shrink-0 items-center gap-1 rounded-control px-2 text-sm text-muted transition-colors hover:bg-raised hover:text-ink"
                 >
-                  <span className="numeric">{streak}</span> hari
+                  <span className="numeric">{streak}</span> {dayUnit(streak)}
                   <ChevronRight size={16} aria-hidden="true" />
                 </Link>
               )
             }}
           />
         </Card>
-        <Card title="Kalender">
+        <Card title={t('Kalender', 'Calendar')}>
           <MonthCalendar
             today={today}
             describe={(date) => {
               const day = dayProgress(habits, logs, date)
-              const status = day.recorded ? `${day.completed} dari ${day.total} selesai` : 'tidak ada catatan'
+              const status = day.recorded
+                ? t(`${day.completed} dari ${day.total} selesai`, `${day.completed} of ${day.total} done`)
+                : t('tidak ada catatan', 'no record')
               return {
                 status,
                 marker: <MoonPhase value={litShare(day)} size={18} className={day.recorded ? '' : 'opacity-40'} />,
@@ -97,15 +113,21 @@ export function HabitsPage() {
 
       {archived.length > 0 && (
         <details className="mt-8">
-          <summary className="min-h-11 content-center font-medium">Diarsipkan ({archived.length})</summary>
+          <summary className="min-h-11 content-center font-medium">
+            {t('Diarsipkan', 'Archived')} ({archived.length})
+          </summary>
           <ul className="mt-2 divide-y divide-line">
             {archived.map((habit) => (
               <li key={habit.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
                 <Link to={`/habits/${habit.id}`} className="min-w-0 break-words text-silver hover:text-ink hover:underline">
                   {habit.name}
                 </Link>
-                <Button onClick={() => void attempt(restoreHabit(habit.id, today), 'Kebiasaan aktif lagi.')}>
-                  Aktifkan lagi
+                <Button
+                  onClick={() =>
+                    void attempt(restoreHabit(habit.id, today), t('Kebiasaan aktif lagi.', 'Habit is active again.'))
+                  }
+                >
+                  {t('Aktifkan lagi', 'Reactivate')}
                 </Button>
               </li>
             ))}
@@ -116,9 +138,9 @@ export function HabitsPage() {
       <HabitFormDialog
         open={adding}
         onClose={() => setAdding(false)}
-        title="Tambah kebiasaan"
-        submitLabel="Tambah kebiasaan"
-        onSubmit={(input) => attempt(createHabit(input, today), 'Kebiasaan ditambahkan.')}
+        title={t('Tambah kebiasaan', 'Add habit')}
+        submitLabel={t('Tambah kebiasaan', 'Add habit')}
+        onSubmit={(input) => attempt(createHabit(input, today), t('Kebiasaan ditambahkan.', 'Habit added.'))}
       />
     </>
   )
@@ -128,10 +150,10 @@ function CalendarLegend() {
   return (
     <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
       {[
-        { value: null, label: 'Tidak ada catatan' },
-        { value: 0, label: 'Dicatat, nol selesai' },
-        { value: 0.5, label: 'Sebagian' },
-        { value: 1, label: 'Semua selesai' },
+        { value: null, label: t('Tidak ada catatan', 'No record') },
+        { value: 0, label: t('Dicatat, nol selesai', 'Recorded, none done') },
+        { value: 0.5, label: t('Sebagian', 'Some done') },
+        { value: 1, label: t('Semua selesai', 'All done') },
       ].map(({ value, label }) => (
         <li key={label} className="flex items-center gap-1.5">
           <MoonPhase value={value} size={14} />

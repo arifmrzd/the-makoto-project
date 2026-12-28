@@ -13,10 +13,11 @@ import { usePageTitle } from '@/components/ui/PageHeader'
 import { useApp } from '@/hooks/useApp'
 import { useDailyNote, useHabitData, useJournals, useJourney } from '@/hooks/useData'
 import { overallStreaks } from '@/utils/habitStats'
+import { t } from '@/utils/language'
 import { getProgramPosition } from '@/utils/program'
 
 export function HomePage() {
-  usePageTitle('Beranda')
+  usePageTitle(t('Beranda', 'Home'))
   const { profile, settings, today } = useApp()
   const habitData = useHabitData()
   const journey = useJourney()
@@ -32,11 +33,11 @@ export function HomePage() {
         <HomeHero habits={habits} logs={logs} phases={journey.phases} />
       </div>
       <Card
-        title="Kebiasaan hari ini"
+        title={t('Kebiasaan hari ini', "Today's habits")}
         className="sm:col-span-2 lg:col-span-5"
         action={
           <Link to="/habits" className={`${linkClass} -my-2.5 -mr-2 px-2`}>
-            Kelola
+            {t('Kelola', 'Manage')}
           </Link>
         }
       >

@@ -9,8 +9,9 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
     <script>
-      // Runs before first paint. The setting itself lives in IndexedDB, which is asynchronous.
+      // Runs before first paint and before the app. The theme itself lives in IndexedDB, which is asynchronous.
       try {
+        if (localStorage.getItem('makoto-language') === 'en') document.documentElement.lang = 'en'
         const theme = localStorage.getItem('makoto-theme')
         if (theme === 'light' || (theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) {
           document.documentElement.dataset.theme = 'light'
@@ -20,19 +21,23 @@
   </head>
   <body>
     <div id="root">
-      <!-- React replaces this. It only shows when the main script did not arrive. -->
+      <!-- React replaces this. It only shows when the main script did not arrive, so it speaks both languages. -->
       <main hidden class="mx-auto flex min-h-dvh max-w-xl flex-col items-start justify-center gap-4 p-6">
-        <h1 class="text-3xl">Aplikasi belum bisa dibuka</h1>
-        <p class="text-silver">
+        <h1 class="text-3xl" lang="id">Aplikasi belum bisa dibuka</h1>
+        <p class="text-silver" lang="id">
           Berkas utamanya tidak termuat. Data kamu tidak dihapus. Internet hanya perlu saat aplikasi pertama kali dibuka.
           Kalau ini yang pertama, periksa koneksimu dulu, lalu muat ulang.
+        </p>
+        <p class="text-silver" lang="en">
+          The app could not open, because its main file did not load. Your data was not deleted. The internet is only
+          needed the first time you open the app. If this is the first time, check your connection, then reload.
         </p>
         <button
           type="button"
           onclick="location.reload()"
           class="inline-flex min-h-11 items-center justify-center rounded-control bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors not-disabled:hover:bg-accent/85 not-disabled:active:bg-accent/70"
         >
-          Muat ulang
+          Muat ulang / Reload
         </button>
       </main>
     </div>
@@ -44,8 +49,11 @@
           const message = document.querySelector('main')
           if (location.protocol === 'file:') {
             // Browsers do not run modules from a plain file, with or without a connection.
-            message.querySelector('p').textContent =
+            const [indonesian, english] = message.querySelectorAll('p')
+            indonesian.textContent =
               'Aplikasi ini tidak bisa dibuka dengan klik dua kali, dan itu bukan soal internet. Jalankan npm run preview di folder proyek, lalu buka http://localhost:4173. Langkah lengkapnya ada di README.md.'
+            english.textContent =
+              'This app cannot be opened with a double click, and that is not about the internet. Run npm run preview in the project folder, then open http://localhost:4173. README.md has all the steps.'
             message.querySelector('button').remove()
           } else if (!sessionStorage.getItem('makoto-retried')) {
             // Chrome now and then cuts off a script while the service worker is sending it. One retry fixes that.
@@ -58,7 +66,10 @@
         true,
       )
     </script>
-    <noscript>THE MAKOTO PROJECT membutuhkan JavaScript untuk berjalan.</noscript>
+    <noscript>
+      <p lang="id">THE MAKOTO PROJECT membutuhkan JavaScript untuk berjalan.</p>
+      <p lang="en">THE MAKOTO PROJECT needs JavaScript to run.</p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

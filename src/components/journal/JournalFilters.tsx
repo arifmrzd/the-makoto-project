@@ -2,21 +2,22 @@ import { Field } from '@/components/ui/Field'
 import { MOOD_LABELS } from '@/constants/journal'
 import { useJournalFilter } from '@/stores/journalFilterStore'
 import { type Journal, type Mood, MOODS } from '@/types/entities'
+import { language, t } from '@/utils/language'
 
 export function JournalFilters({ journals }: { journals: Journal[] }) {
   const { filter, setFilter } = useJournalFilter()
-  const tags = [...new Set(journals.flatMap((journal) => journal.tags))].sort((a, b) => a.localeCompare(b, 'id'))
+  const tags = [...new Set(journals.flatMap((journal) => journal.tags))].sort((a, b) => a.localeCompare(b, language))
   const active = [filter.mood, filter.tag, filter.from, filter.to].filter(Boolean).length
 
   return (
     <div role="search" className="flex flex-col gap-2">
-      <Field label="Cari jurnal">
+      <Field label={t('Cari jurnal', 'Search the journal')}>
         {(control) => (
           <input
             {...control}
             type="search"
             className="control"
-            placeholder="Kata di judul, isi, atau tag"
+            placeholder={t('Kata di judul, isi, atau tag', 'Words in the title, text, or tags')}
             value={filter.query ?? ''}
             onChange={(event) => setFilter({ query: event.target.value })}
           />
@@ -24,10 +25,11 @@ export function JournalFilters({ journals }: { journals: Journal[] }) {
       </Field>
       <details>
         <summary className="min-h-11 content-center text-sm text-silver hover:text-ink">
-          Saring menurut suasana hati, tag, atau tanggal{active > 0 && ` (${active} aktif)`}
+          {t('Saring menurut suasana hati, tag, atau tanggal', 'Filter by mood, tag, or date')}
+          {active > 0 && ` (${active} ${t('aktif', 'active')})`}
         </summary>
         <div className="mt-2 grid gap-4 sm:grid-cols-2">
-          <Field label="Suasana hati">
+          <Field label={t('Suasana hati', 'Mood')}>
             {(control) => (
               <select
                 {...control}
@@ -35,7 +37,7 @@ export function JournalFilters({ journals }: { journals: Journal[] }) {
                 value={filter.mood ?? ''}
                 onChange={(event) => setFilter({ mood: event.target.value as Mood | '' })}
               >
-                <option value="">Semua</option>
+                <option value="">{t('Semua', 'All')}</option>
                 {MOODS.map((mood) => (
                   <option key={mood} value={mood}>
                     {MOOD_LABELS[mood]}
@@ -44,7 +46,14 @@ export function JournalFilters({ journals }: { journals: Journal[] }) {
               </select>
             )}
           </Field>
-          <Field label="Tag" hint={tags.length === 0 ? 'Belum ada jurnal yang memakai tag.' : undefined}>
+          <Field
+            label="Tag"
+            hint={
+              tags.length === 0
+                ? t('Belum ada jurnal yang memakai tag.', 'No journal entry has a tag yet.')
+                : undefined
+            }
+          >
             {(control) => (
               <select
                 {...control}
@@ -53,14 +62,14 @@ export function JournalFilters({ journals }: { journals: Journal[] }) {
                 value={filter.tag ?? ''}
                 onChange={(event) => setFilter({ tag: event.target.value })}
               >
-                <option value="">Semua</option>
+                <option value="">{t('Semua', 'All')}</option>
                 {tags.map((tag) => (
                   <option key={tag}>{tag}</option>
                 ))}
               </select>
             )}
           </Field>
-          <Field label="Dari tanggal">
+          <Field label={t('Dari tanggal', 'From date')}>
             {(control) => (
               <input
                 {...control}
@@ -71,7 +80,7 @@ export function JournalFilters({ journals }: { journals: Journal[] }) {
               />
             )}
           </Field>
-          <Field label="Sampai tanggal">
+          <Field label={t('Sampai tanggal', 'To date')}>
             {(control) => (
               <input
                 {...control}

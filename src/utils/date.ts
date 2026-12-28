@@ -1,3 +1,5 @@
+import { locale, t } from './language'
+
 const DAY_MS = 86_400_000
 
 // Calendar math runs on UTC midnights so daylight-saving shifts can never drop or repeat a day.
@@ -55,16 +57,16 @@ const formats = {
 } satisfies Record<string, Intl.DateTimeFormatOptions>
 
 export function formatDate(key: string, style: keyof typeof formats): string {
-  return new Intl.DateTimeFormat('id-ID', { ...formats[style], timeZone: 'UTC' }).format(toUtc(key))
+  return new Intl.DateTimeFormat(locale, { ...formats[style], timeZone: 'UTC' }).format(toUtc(key))
 }
 
 export function formatRange(from: string, to: string, style: 'short' | 'long' = 'short'): string {
   const start = from.slice(0, 7) === to.slice(0, 7) ? Number(from.slice(8)) : formatDate(from, style)
-  return `${start} sampai ${formatDate(to, style)}`
+  return `${start} ${t('sampai', 'to')} ${formatDate(to, style)}`
 }
 
 export function formatTimestamp(iso: string): string {
-  return new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(iso))
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeStyle: 'short' }).format(new Date(iso))
 }
 
 export function timestamp(): string {

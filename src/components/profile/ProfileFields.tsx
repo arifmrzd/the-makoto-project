@@ -1,5 +1,6 @@
 import { Field } from '@/components/ui/Field'
 import type { ProfileInput } from '@/services/profileService'
+import { t } from '@/utils/language'
 
 interface ProfileFieldsProps {
   value: ProfileInput
@@ -11,7 +12,7 @@ interface ProfileFieldsProps {
 export function ProfileFields({ value, onChange, errors, startDateHint }: ProfileFieldsProps) {
   return (
     <>
-      <Field label="Nama panggilan" error={errors.displayName}>
+      <Field label={t('Nama panggilan', 'Display name')} error={errors.displayName}>
         {(control) => (
           <input
             {...control}
@@ -23,7 +24,14 @@ export function ProfileFields({ value, onChange, errors, startDateHint }: Profil
           />
         )}
       </Field>
-      <Field label="Moto pribadi" hint="Pakai moto bawaan atau tulis kalimatmu sendiri." error={errors.motto}>
+      <Field
+        label={t('Moto pribadi', 'Personal motto')}
+        hint={t(
+          'Pakai moto bawaan atau tulis kalimatmu sendiri.',
+          'Keep the default motto or write a sentence of your own.',
+        )}
+        error={errors.motto}
+      >
         {(control) => (
           <input
             {...control}
@@ -34,7 +42,7 @@ export function ProfileFields({ value, onChange, errors, startDateHint }: Profil
           />
         )}
       </Field>
-      <Field label="Tanggal mulai program" hint={startDateHint} error={errors.startDate}>
+      <Field label={t('Tanggal mulai program', 'Program start date')} hint={startDateHint} error={errors.startDate}>
         {(control) => (
           <input
             {...control}

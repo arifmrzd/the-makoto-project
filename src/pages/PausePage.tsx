@@ -17,6 +17,7 @@ import type { Journal } from '@/types/entities'
 import { formatDate, timestamp } from '@/utils/date'
 import { newId } from '@/utils/id'
 import { journalTitle } from '@/utils/journal'
+import { language, t } from '@/utils/language'
 
 export function PausePage() {
   const journals = useJournals()
@@ -28,8 +29,11 @@ export function PausePage() {
     <>
       <PageHeader
         title="P.A.U.S.E"
-        description="Lima langkah untuk merespons dengan sadar saat emosi sedang kuat. Semua emosi boleh hadir. Yang kamu latih adalah caramu menanggapinya."
-        back={{ to: '/profile', label: 'Profil' }}
+        description={t(
+          'Lima langkah untuk merespons dengan sadar saat emosi sedang kuat. Semua emosi boleh hadir. Yang kamu latih adalah caramu menanggapinya.',
+          'Five steps for responding consciously when emotions are strong. Every emotion is allowed to be there. What you practice is how you respond to it.',
+        )}
+        back={{ to: '/profile', label: t('Profil', 'Profile') }}
       />
       <PauseGuide noteId={noteId} />
       {pastNotes.length > 0 && <PastNotes notes={pastNotes} />}
@@ -72,14 +76,14 @@ function PauseGuide({ noteId }: { noteId: string }) {
   }
 
   return (
-    <section aria-label="Panduan lima langkah">
+    <section aria-label={t('Panduan lima langkah', 'Five-step guide')}>
       <ol className="mb-10 grid max-w-xl grid-cols-5">
         {PAUSE_STEPS.map(({ key, letter, title }, position) => (
           <li key={key}>
             <button
               type="button"
               aria-current={position === index ? 'step' : undefined}
-              aria-label={`${letter}, langkah ${position + 1}: ${title}${isWritten(key) ? ', sudah ditulis' : ''}`}
+              aria-label={`${letter}, ${t('langkah', 'step')} ${position + 1}: ${title}${isWritten(key) ? t(', sudah ditulis', ', written') : ''}`}
               onClick={() => goTo(position)}
               className={`flex w-full flex-col items-center gap-3 rounded-control py-3 font-display text-5xl font-semibold transition-colors sm:text-7xl ${
                 position === index ? 'text-ink' : 'text-line-strong hover:text-silver'
@@ -97,13 +101,15 @@ function PauseGuide({ noteId }: { noteId: string }) {
           <h2 ref={heading} tabIndex={-1} className="scroll-mt-6 text-2xl outline-none sm:text-3xl">
             {step.title}
           </h2>
-          <p className="mt-1 text-sm text-muted" lang="en">
-            {step.term}
-          </p>
+          {language === 'id' && (
+            <p className="mt-1 text-sm text-muted" lang="en">
+              {step.term}
+            </p>
+          )}
           <p className="mt-4 max-w-prose text-lg">{step.summary}</p>
           <p className="mt-3 max-w-prose text-silver">{step.detail}</p>
           <div className="mt-8 max-w-prose border-t border-line pt-6">
-            <Field label="Contoh situasi">
+            <Field label={t('Contoh situasi', 'Example situation')}>
               {(control) => (
                 <select
                   {...control}
@@ -123,7 +129,7 @@ function PauseGuide({ noteId }: { noteId: string }) {
           </div>
         </div>
 
-        <Card title="Pengalamanmu">
+        <Card title={t('Pengalamanmu', 'Your experience')}>
           <Field key={step.key} label={TEMPLATE_QUESTIONS.pause[index]!.question}>
             {(control) => (
               <textarea
@@ -140,7 +146,7 @@ function PauseGuide({ noteId }: { noteId: string }) {
           <div className="mt-6 flex flex-wrap-reverse gap-3">
             {index > 0 && (
               <Button variant="ghost" className="max-sm:w-full" onClick={() => goTo(index - 1)}>
-                Sebelumnya
+                {t('Sebelumnya', 'Previous')}
               </Button>
             )}
             <Button
@@ -148,10 +154,19 @@ function PauseGuide({ noteId }: { noteId: string }) {
               className="ml-auto max-sm:w-full"
               onClick={() => (next ? goTo(index + 1) : hasNotes ? void finish() : goTo(0))}
             >
-              {next ? `Lanjut: ${next.title.toLowerCase()}` : hasNotes ? 'Selesai dan baca catatan' : 'Ulangi dari awal'}
+              {next
+                ? `${t('Lanjut', 'Next')}: ${next.title.toLowerCase()}`
+                : hasNotes
+                  ? t('Selesai dan baca catatan', 'Finish and read the note')
+                  : t('Ulangi dari awal', 'Start again')}
             </Button>
           </div>
-          <p className="mt-5 text-sm text-muted">Menulis itu opsional. Catatan ini masuk ke jurnalmu.</p>
+          <p className="mt-5 text-sm text-muted">
+            {t(
+              'Menulis itu opsional. Catatan ini masuk ke jurnalmu.',
+              'Writing is optional. This note goes into your journal.',
+            )}
+          </p>
         </Card>
       </div>
     </section>
@@ -162,7 +177,7 @@ function PastNotes({ notes }: { notes: Journal[] }) {
   return (
     <section aria-labelledby="past-notes" className="mt-14 max-w-prose">
       <h2 id="past-notes" className="text-xl">
-        Catatan sebelumnya
+        {t('Catatan sebelumnya', 'Earlier notes')}
       </h2>
       <ul className="mt-2 divide-y divide-line">
         {notes.slice(0, 5).map((note) => (

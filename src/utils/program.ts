@@ -1,5 +1,6 @@
 import type { DateKey, Phase } from '@/types/entities'
 import { addDays, daysBetween, formatDate } from './date'
+import { noun, t } from './language'
 
 export const TOTAL_WEEKS = 12
 const WEEKS_PER_PHASE = 3
@@ -28,9 +29,14 @@ export function phaseNumberOf(week: number): number {
 export function describeProgram(startDate: DateKey, today: DateKey, phases: Phase[]): string {
   const position = getProgramPosition(startDate, today)
   if (position.status === 'upcoming') {
-    return `Program dimulai ${formatDate(startDate, 'long')}, ${position.startsIn} hari lagi`
+    const date = formatDate(startDate, 'long')
+    const days = `${position.startsIn} ${noun(position.startsIn, 'hari', 'day', 'days')}`
+    return t(`Program dimulai ${date}, ${days} lagi`, `The program starts on ${date}, in ${days}`)
   }
-  if (position.status === 'finished') return 'Jadwal 12 minggu sudah selesai'
+  if (position.status === 'finished') return t('Jadwal 12 minggu sudah selesai', 'The 12-week schedule is over')
   const phase = phases.find(({ number }) => number === phaseNumberOf(position.week))
-  return `Minggu ${position.week} dari ${TOTAL_WEEKS}, fase ${phase?.name}`
+  return t(
+    `Minggu ${position.week} dari ${TOTAL_WEEKS}, fase ${phase?.name}`,
+    `Week ${position.week} of ${TOTAL_WEEKS}, ${phase?.name} phase`,
+  )
 }

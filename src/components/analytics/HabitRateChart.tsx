@@ -1,5 +1,6 @@
 import { Bar, BarChart, type BarShapeProps, CartesianGrid, LabelList, Rectangle, Tooltip, YAxis } from 'recharts'
 import type { WeekSummary } from '@/utils/analytics'
+import { noun, t } from '@/utils/language'
 import { ChartTooltip } from './ChartTooltip'
 import { AXIS_TICK, WeekAxis, weekTitle } from './WeekAxis'
 
@@ -15,7 +16,10 @@ export function HabitRateChart({ weeks }: { weeks: WeekSummary[] }) {
     <BarChart
       responsive
       data={data}
-      aria-label="Grafik batang persentase kebiasaan yang selesai per minggu. Semua angkanya ada di tabel ringkasan."
+      aria-label={t(
+        'Grafik batang persentase kebiasaan yang selesai per minggu. Semua angkanya ada di tabel ringkasan.',
+        'Bar chart of the percentage of habits done per week. All its numbers are in the summary table.',
+      )}
       className="h-56 w-full"
       margin={{ top: 20, right: 0, bottom: 0, left: 0 }}
     >
@@ -38,10 +42,13 @@ export function HabitRateChart({ weeks }: { weeks: WeekSummary[] }) {
           if (!active || !week) return null
           const rows =
             week.habitRate === null
-              ? [{ value: 'Tidak ada catatan', label: '' }]
+              ? [{ value: t('Tidak ada catatan', 'No record'), label: '' }]
               : [
-                  { value: `${week.habitRate}%`, label: 'kebiasaan selesai' },
-                  { value: String(week.recordedDays), label: 'hari tercatat' },
+                  { value: `${week.habitRate}%`, label: t('kebiasaan selesai', 'habits done') },
+                  {
+                    value: String(week.recordedDays),
+                    label: noun(week.recordedDays, 'hari tercatat', 'day recorded', 'days recorded'),
+                  },
                 ]
           return <ChartTooltip title={weekTitle(week)} rows={rows} />
         }}

@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
+import { t } from '@/utils/language'
 
 /** Fades in late, because local reads usually finish before anyone would notice a wait. */
-export function Loading({ label = 'Memuat data' }: { label?: string }) {
+export function Loading({ label = t('Memuat data', 'Loading data') }: { label?: string }) {
   return (
     <p role="status" className="animate-late-in py-10 text-center text-muted">
       {label}...
