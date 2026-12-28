@@ -85,7 +85,7 @@ Mau pakai hosting lain? Jalankan `npm run build`, lalu unggah isi folder `dist/`
 - **Satu domain, satu tempat penyimpanan.** Semua situs di `nama.github.io` berbagi penyimpanan browser. Membersihkan data situs untuk satu situs menghapus semuanya, dan kode di situs lain di domain itu bisa membaca jurnal ini. Jangan pasang skrip pihak ketiga di sana, atau pakai domain sendiri.
 - **Pembaruan:** terbitkan build baru. Saat aplikasi dibuka lagi, muncul pesan "Versi baru sudah siap". Versi lama tetap jalan sampai kamu menekan Muat ulang, jadi tulisan tidak terpotong.
 
-Hasil build sudah dites di server statis lokal, di akar dan di subfolder. Belum dites di penyedia hosting tertentu.
+Sudah dites di GitHub Pages, dan di server statis lokal di akar maupun di subfolder.
 
 ## Batas versi ini
 

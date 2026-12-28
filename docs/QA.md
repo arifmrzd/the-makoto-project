@@ -7,9 +7,9 @@
 | Pemeriksaan | Hasil |
 | --- | --- |
 | Tes unit dan integrasi, `npm test` | 197 lolos, 0 gagal |
-| Tes browser, `npm run test:e2e` | 94 lolos, 0 gagal, ukuran ponsel dan desktop |
+| Tes browser, `npm run test:e2e` | 96 lolos, 0 gagal, ukuran ponsel dan desktop |
 | TypeScript, ESLint, build | Tanpa galat. Satu peringatan ukuran berkas, alasannya di [ARCHITECTURE.md](ARCHITECTURE.md#keputusan-teknis) |
-| Klik semua kontrol | 438 langkah, 0 gagal, 0 pesan konsol |
+| Klik semua kontrol | 438 langkah di alamat terbitan, 0 gagal, 0 pesan konsol |
 | Aksesibilitas | 18 halaman, dua tema, dua lebar. 20 catatan sisa sudah diperiksa dan aman: 12 grup bawaan browser atau Recharts tanpa nama, 8 ikon kalender yang memakai cincin fokus milik browser |
 | Halangan pemasangan menurut Chrome | Tidak ada |
 
@@ -22,11 +22,18 @@
 
 Tidak ada pesan galat. Selama 15 halaman dibuka dan dipakai, aplikasi hanya menghubungi alamatnya sendiri. Tidak ada tautan ke luar.
 
+## Alamat terbitan
+
+https://arifmrzd.github.io/the-makoto-project/
+
+- Chrome tidak melaporkan halangan pemasangan. Aplikasi dikenali lewat alamatnya sendiri, tidak tertukar dengan situs lain di domain itu.
+- Dibuka sekali dengan ukuran ponsel, lalu internet diputus dan browser ditutup. Setelah dibuka lagi, onboarding, kebiasaan, jurnal, dan semua halaman jalan, dan data bertahan.
+- Isi berkasnya sama dengan build lokal yang dites.
+
 ## Belum diuji
 
 - Safari dan Firefox.
 - Pemasangan di ponsel sungguhan.
-- Penyedia hosting tertentu.
 
 ## Catatan klik
 

@@ -67,7 +67,7 @@ Tiap butir punya tes.
 
 ## Bukti kriteria penerimaan
 
-Hasil terakhir, 28 Desember 2026: 197 tes unit dan 94 tes browser lolos. Tipe, lint, dan build bersih. Semua tombol, tautan, dan kolom juga diklik satu per satu di dua tema, ukuran ponsel dan desktop: 438 langkah tanpa satu pun gagal. Rinciannya di [QA.md](QA.md).
+Hasil terakhir, 28 Desember 2026: 197 tes unit dan 96 tes browser lolos. Tipe, lint, dan build bersih. Semua tombol, tautan, dan kolom juga diklik satu per satu di dua tema, ukuran ponsel dan desktop: 438 langkah tanpa satu pun gagal. Rinciannya di [QA.md](QA.md).
 
 | Kriteria | Bukti |
 | --- | --- |
