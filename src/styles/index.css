@@ -1,4 +1,6 @@
-@import 'tailwindcss';
+/* Only the app is scanned. Words in the documents would become CSS, and editing one would publish an update. */
+@import 'tailwindcss' source('..');
+@source '../../index.html';
 
 @font-face {
   font-family: 'Space Grotesk';
