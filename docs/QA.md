@@ -41,6 +41,13 @@ There were no error messages. While 15 pages were open and in use, the app only 
 
 https://arifmrzd.github.io/the-makoto-project/
 
+Version 1.1.0 was tested there on 28 December 2026, in Chrome at the size of a Pixel 7:
+
+1. A browser that still had version 1.0, with data in it, offered the update. After the reload it was still in Indonesian, and the data was complete: two checked habits, a renamed habit, a journal entry, and a week reflection.
+2. The same browser was switched to English. The built-in habits changed to English. The renamed habit, the journal entry, and the reflection stayed the way they were written. English still worked after a reload without internet.
+3. Two new browsers, one in Indonesian and one in English, were cut off from the internet after the first visit. Onboarding, seven habits, six pages, and a journal entry all worked, and everything was still there after Chrome was closed and opened again.
+4. Chrome reported no obstacle to installation. The app only contacted its own address, and there were no error messages.
+
 ## Not tested
 
 - Safari and Firefox.
